@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-113.511238,53.512096],[-113.510478,53.512112],[-113.510502,53.512513],[-113.511262,53.512497],[-113.511238,53.512096]]]},"properties":{"seg":"Zone3-1-3","zone":3,"sign_count":5,"sign_ids":[1012,1013,1014,1015,1016],"label":"YEG3D Zone3-1-3 Corridor Slice (CC BY 4.0)"}}]}

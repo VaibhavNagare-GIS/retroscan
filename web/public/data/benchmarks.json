@@ -1,0 +1,259 @@
+{
+  "scopeNote": "Public mobile LiDAR benchmarks only. RetroScan outputs relative brightness, not calibrated retroreflectivity.",
+  "saturationNote": "In YEG3D, 42.1% to 66.9% of sign points per zone sit at intensity 255 (median 255 in 6 of 7 zones), matching detector saturation findings in Oregon DOT SPR-799 (FHWA-OR-RD-19-03).",
+  "primaryRuns": [
+    {
+      "id": "yeg3d_main",
+      "label": "YEG3D Main (Best-F1, seed 0)",
+      "dataset": "YEG3D",
+      "found": 742,
+      "total": 900,
+      "p": 89.5,
+      "r": 82.4,
+      "f1": 85.8,
+      "fp": 87,
+      "note": "95% segment bootstrap F1: 83.6% to 88.0%; 835 accepted (6 dup TPs)"
+    },
+    {
+      "id": "yeg3d_e4",
+      "label": "YEG3D E4 Raw (no LUT, side run)",
+      "dataset": "YEG3D",
+      "found": 757,
+      "total": 900,
+      "p": 89.3,
+      "r": 84.1,
+      "f1": 86.6,
+      "fp": 91,
+      "note": "Without intensity mapping"
+    },
+    {
+      "id": "yeg3d_recall",
+      "label": "YEG3D Main (Recall point)",
+      "dataset": "YEG3D",
+      "found": 774,
+      "total": 900,
+      "p": 82.8,
+      "r": 86.0,
+      "f1": 84.4,
+      "fp": 161,
+      "note": "Best recall with training precision >= 0.80"
+    },
+    {
+      "id": "pll3d_main",
+      "label": "Paris-Lille-3D (LOSO, Best-F1)",
+      "dataset": "Paris-Lille-3D",
+      "found": 90,
+      "total": 138,
+      "p": 78.3,
+      "r": 65.2,
+      "f1": 71.1,
+      "fp": 25,
+      "note": "3-seed F1: 70.9% +/- 0.4%; angle trend removed by cos(theta)^0.63"
+    },
+    {
+      "id": "yeg3d_rules",
+      "label": "YEG3D Rule Baseline (no ML)",
+      "dataset": "YEG3D",
+      "found": 557,
+      "total": 900,
+      "p": 75.6,
+      "r": 61.9,
+      "f1": 68.1,
+      "fp": 180,
+      "note": "Tuned rule grid on training zones"
+    },
+    {
+      "id": "pc3d_lofo_rf",
+      "label": "Paris-CARLA-3D (LOFO-6 RF, raw)",
+      "dataset": "Paris-CARLA-3D",
+      "found": 36,
+      "total": 71,
+      "p": 85.7,
+      "r": 50.7,
+      "f1": 63.7,
+      "fp": 6,
+      "note": "Firmware shift between drives; raw mode"
+    },
+    {
+      "id": "pc3d_off_hgb",
+      "label": "Paris-CARLA-3D (Official HGB, raw)",
+      "dataset": "Paris-CARLA-3D",
+      "found": 12,
+      "total": 25,
+      "p": 85.7,
+      "r": 48.0,
+      "f1": 61.5,
+      "fp": 2,
+      "note": "Official test split Soufflot0,3"
+    },
+    {
+      "id": "yeg3d_e2",
+      "label": "YEG3D E2 (Paris-Lille model transfer)",
+      "dataset": "YEG3D",
+      "found": 305,
+      "total": 900,
+      "p": 95.6,
+      "r": 33.9,
+      "f1": 50.0,
+      "fp": 14,
+      "note": "Cluster ROC AUC 0.959 to 0.990; fixed 0.45 threshold failed to transfer"
+    }
+  ],
+  "ablations": [
+    {
+      "label": "base",
+      "found": 631,
+      "total": 900,
+      "p": 84.0,
+      "r": 70.1,
+      "f1": 76.4
+    },
+    {
+      "label": "base + context",
+      "found": 655,
+      "total": 900,
+      "p": 88.8,
+      "r": 72.8,
+      "f1": 80.0
+    },
+    {
+      "label": "full (base + context + extended)",
+      "found": 742,
+      "total": 900,
+      "p": 89.5,
+      "r": 82.4,
+      "f1": 85.8
+    }
+  ],
+  "sensitivity": [
+    {
+      "name": "No intensity map (E4 raw)",
+      "f1": 86.6,
+      "found": 757,
+      "fp": 91,
+      "deltaF1": 0.8
+    },
+    {
+      "name": "Scanner height Hc -/+ 0.4 m (Run A)",
+      "f1": 86.1,
+      "found": 748,
+      "fp": 89,
+      "deltaF1": 0.3
+    },
+    {
+      "name": "Scanner height Hc -/+ 0.4 m (Run B)",
+      "f1": 86.2,
+      "found": 745,
+      "fp": 83,
+      "deltaF1": 0.4
+    },
+    {
+      "name": "Extra lower thresholds (40 and 50)",
+      "f1": 86.1,
+      "found": 746,
+      "fp": 87,
+      "deltaF1": 0.3
+    },
+    {
+      "name": "One fixed height per zone",
+      "f1": 85.5,
+      "found": 757,
+      "fp": 114,
+      "deltaF1": -0.3
+    },
+    {
+      "name": "Relaxed size gate (6 m, 100k pts)",
+      "f1": 85.3,
+      "found": 749,
+      "fp": 107,
+      "deltaF1": -0.5,
+      "note": "Recall point reaches 89.0% (801/900)"
+    }
+  ],
+  "zones": [
+    {
+      "zone": 1,
+      "accepted": 47,
+      "hit": 42,
+      "total": 56,
+      "fp": 5,
+      "p": 89.4,
+      "r": 75.0,
+      "f1": 81.6,
+      "satPct": 42.1,
+      "medianRaw": 128
+    },
+    {
+      "zone": 2,
+      "accepted": 78,
+      "hit": 65,
+      "total": 83,
+      "fp": 12,
+      "p": 84.4,
+      "r": 78.3,
+      "f1": 81.2,
+      "satPct": 66.0,
+      "medianRaw": 255
+    },
+    {
+      "zone": 3,
+      "accepted": 45,
+      "hit": 41,
+      "total": 46,
+      "fp": 4,
+      "p": 91.1,
+      "r": 89.1,
+      "f1": 90.1,
+      "satPct": 52.4,
+      "medianRaw": 255
+    },
+    {
+      "zone": 4,
+      "accepted": 201,
+      "hit": 178,
+      "total": 206,
+      "fp": 22,
+      "p": 89.0,
+      "r": 86.4,
+      "f1": 87.7,
+      "satPct": 66.9,
+      "medianRaw": 255
+    },
+    {
+      "zone": 5,
+      "accepted": 116,
+      "hit": 104,
+      "total": 114,
+      "fp": 12,
+      "p": 89.7,
+      "r": 91.2,
+      "f1": 90.4,
+      "satPct": 64.7,
+      "medianRaw": 255
+    },
+    {
+      "zone": 6,
+      "accepted": 227,
+      "hit": 214,
+      "total": 273,
+      "fp": 10,
+      "p": 95.5,
+      "r": 78.4,
+      "f1": 86.1,
+      "satPct": 62.4,
+      "medianRaw": 255
+    },
+    {
+      "zone": 7,
+      "accepted": 121,
+      "hit": 98,
+      "total": 122,
+      "fp": 22,
+      "p": 81.7,
+      "r": 80.3,
+      "f1": 81.0,
+      "satPct": 49.4,
+      "medianRaw": 255
+    }
+  ]
+}

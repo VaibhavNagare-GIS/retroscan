@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://*.openfreemap.org https://server.arcgisonline.com; font-src 'self' data: https://tiles.openfreemap.org https://*.openfreemap.org; connect-src 'self' data: blob: https://tiles.openfreemap.org https://*.openfreemap.org https://server.arcgisonline.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self';" />
+    <title>RetroScan: Mobile LiDAR Road Sign Detection and Brightness</title>
+    <meta name="description" content="CPU-only Random Forest pipeline detecting road signs in mobile LiDAR and reporting relative brightness across YEG3D, Paris-Lille-3D, and Paris-CARLA-3D." />
+    <link rel="canonical" href="https://vaibhavnagare-gis.github.io/retroscan/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="RetroScan: Mobile LiDAR Road Sign Detection and Relative Brightness" />
+    <meta property="og:description" content="CPU-only Random Forest pipeline detecting road signs in mobile LiDAR and reporting relative return brightness across public MLS benchmarks." />
+    <meta property="og:url" content="https://vaibhavnagare-gis.github.io/retroscan/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RetroScan: Mobile LiDAR Road Sign Detection" />
+    <meta name="twitter:description" content="Detecting road signs and reporting relative brightness from mobile LiDAR point clouds without a GPU." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "RetroScan",
+            "url": "https://vaibhavnagare-gis.github.io/retroscan/"
+          },
+          {
+            "@type": "WebApplication",
+            "name": "RetroScan Explorer",
+            "applicationCategory": "ScientificApplication",
+            "operatingSystem": "Web",
+            "url": "https://vaibhavnagare-gis.github.io/retroscan/",
+            "description": "Interactive 3D highway scan explainer, coloured corridor LiDAR viewer, and 900-sign YEG3D map explorer for the RetroScan pipeline."
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "RetroScan",
+            "codeRepository": "https://github.com/VaibhavNagare-GIS/retroscan",
+            "programmingLanguage": "Python",
+            "license": "https://www.apache.org/licenses/LICENSE-2.0",
+            "version": "1.0.0",
+            "author": [
+              {
+                "@type": "Person",
+                "name": "Vaibhav S. Nagare",
+                "affiliation": {
+                  "@type": "Organization",
+                  "name": "Bharati Vidyapeeth Institute of Environment Education and Research, Pune"
+                }
+              },
+              {
+                "@type": "Person",
+                "name": "Dr. Aravinth R.",
+                "affiliation": {
+                  "@type": "Organization",
+                  "name": "Bharati Vidyapeeth Institute of Environment Education and Research, Pune"
+                }
+              }
+            ]
+          },
+          {
+            "@type": "Dataset",
+            "name": "YEG3D Sign Detection Summary (RetroScan v1.0.0)",
+            "description": "Summary locations and relative brightness metrics for 900 scored YEG3D sign objects within 20 m of the trajectory, derived under CC BY 4.0.",
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "spatialCoverage": "Edmonton, Alberta, Canada"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does RetroScan measure calibrated retroreflectivity?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Neither Paris-Lille-3D nor YEG3D includes paired handheld retroreflectometer readings. RetroScan outputs relative return brightness only, and testing on Indian roads requires paired handheld meter surveys first."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why is a GPU not required to run the pipeline?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Candidate generation uses voxel thinning and DBSCAN clustering, and classification uses Random Forest (300 trees) on engineered geometric, column, context, and intensity features. Every benchmark run executes on CPU."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which dataset files are published on this site?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No raw point clouds are redistributed. The map contains only CC BY 4.0 YEG3D sign summary coordinates. Paris-Lille-3D and Paris-CARLA-3D carry CC BY-NC-ND 3.0 licenses, so they appear strictly as aggregate scores."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why is the opening 3D highway scene set in India while the map shows Edmonton?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The opening scene illustrates the target Indian National Highway survey setting. Because no public Indian mobile LiDAR dataset with labeled road signs exists yet, all metrics and map records come from public benchmarks (YEG3D, Paris-Lille-3D, and Paris-CARLA-3D)."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

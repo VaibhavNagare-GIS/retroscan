@@ -39,4 +39,4 @@ RetroScan is a CPU-first Python pipeline that detects traffic signs in mobile Li
 - `results/v1_frozen/`: immutable v1 result summaries (ND-clean aggregate-only set for Paris-Lille-3D).
 - `docs/`: protocol, bugs and fixes, dataset research, retroreflectometer research, Zenodo citation guide, architecture docs, Colab guide.
 - `testing/`: self-test runners (`ps1` and `sh`) and regression pytest suite (on `feat/v2-pipeline`).
-- `web/`: placeholder for future static showcase site.
+- `web/`: static React 19 + Vite 8 + TypeScript + Tailwind v4 showcase with daylight Three.js 3D expressway hero (`web/src/hero3d/`), Zone3-1-3 corridor viewer (`LidarCorridorViewer.tsx`), and 3D MapLibre GL JS Edmonton 900-sign explorer (`EdmontonMapExplorer.tsx`), fed by `web/scripts/build_web_data.py` (CC BY 4.0 YEG3D summaries only) and optional real-PLY slice exporter `experiments/export_web_crops.py`, deployed via `.github/workflows/deploy-pages.yml`.
