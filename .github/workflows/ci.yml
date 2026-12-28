@@ -1,0 +1,156 @@
+name: RetroScan CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-ci:
+    name: Web CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Verify build artifacts
+        run: |
+          test -f dist/index.html
+          test -f dist/data/yeg3d_signs.geojson
+          test -f dist/data/benchmarks.json
+          test -f dist/data/zone3_crop_preview.json
+
+  python-ci:
+    name: Python CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-laptop.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-laptop.txt
+
+      - name: Run web crop exporter self-test
+        run: python experiments/export_web_crops.py --selftest
+
+      - name: Verify committed web data matches frozen results
+        run: |
+          python web/scripts/build_web_data.py
+          git diff --exit-code web/public/data/
+
+      - name: Run Python pipeline self-tests
+        run: bash testing/run_all_test_scripts.sh --no-log --python-only
+
+  repo-hygiene:
+    name: Repo Hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check forbidden files, punctuation, and wording rules
+        run: |
+          python - <<'PY'
+          import pathlib, re, subprocess, sys
+
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          forbidden_ext = {".ply", ".las", ".laz", ".pcap", ".dat", ".npz", ".npy", ".bin"}
+          forbidden_names = {
+              ".env",
+              "kaggle.json",
+              "objects.csv",
+              "step3_accepted.csv",
+              "step5_accepted.csv",
+              "step5_missed.csv",
+              "step6_accepted.csv",
+              "step6_missed.csv",
+              "step7_detections.csv",
+              "audit_cases_OLD_step5_blank.csv",
+          }
+
+          bad_files = []
+          for rel in tracked:
+              p = pathlib.PurePosixPath(rel)
+              if p.suffix.lower() in forbidden_ext or p.name in forbidden_names:
+                  bad_files.append(rel)
+
+          dash_prefixes = ("docs/", "web/src/", "web/public/", ".github/workflows/")
+          dash_exact = {"web/index.html", "CHANGELOG.md", "AGENTS.md", "README.md"}
+          text_ext = {".md", ".mmd", ".ts", ".tsx", ".css", ".html", ".json", ".txt", ".xml", ".svg", ".yml", ".yaml"}
+          bad_dashes = []
+          for rel in tracked:
+              if rel not in dash_exact and not rel.startswith(dash_prefixes):
+                  continue
+              p = pathlib.Path(rel)
+              if p.suffix.lower() not in text_ext or not p.is_file():
+                  continue
+              txt = p.read_text(encoding="utf-8")
+              if "\u2013" in txt or "\u2014" in txt:
+                  bad_dashes.append(rel)
+
+          bad_phrase = re.compile(r"retroreflectivity\s+values", re.IGNORECASE)
+          bad_wording = []
+          for rel in tracked:
+              if not (rel.startswith("web/") or rel.startswith("docs/") or rel == "README.md"):
+                  continue
+              if rel.startswith("web/src/__tests__/"):
+                  continue
+              p = pathlib.Path(rel)
+              if p.suffix.lower() not in text_ext or not p.is_file():
+                  continue
+              if bad_phrase.search(p.read_text(encoding="utf-8")):
+                  bad_wording.append(rel)
+
+          print(f"TRACKED={len(tracked)} BAD_FILES={bad_files} BAD_DASHES={bad_dashes} BAD_WORDING={bad_wording}")
+          if bad_files or bad_dashes or bad_wording:
+              sys.exit(1)
+          PY

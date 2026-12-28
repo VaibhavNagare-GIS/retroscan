@@ -24,19 +24,23 @@ Workspace skills live in `D:/Competitions/NHAI/.agents/skills/`. Read the matchi
 | `ui-ux-pro-max` | `D:/Competitions/NHAI/.agents/skills/ui-ux-pro-max/SKILL.md` | Palette, typography pairing, accessibility, and chart/layout systems for `web/` or figures. |
 | `modern-web-guidance` | `D:/Competitions/NHAI/.agents/skills/modern-web-guidance/SKILL.md` | First call before any HTML/CSS/client-side JS work in `web/`. |
 | `geo-seo-aeo` | `D:/Competitions/NHAI/.agents/skills/geo-seo-aeo/SKILL.md` | SEO, Schema.org JSON-LD, meta tags, and discoverability for the public GitHub Pages site. |
+| `threejs-webgl` | `D:/Competitions/NHAI/.agents/skills/threejs-webgl/SKILL.md` | Three.js scenes, shaders, instanced meshes, and WebGL optimization in `web/`. |
+| `gsap-scrolltrigger` | `D:/Competitions/NHAI/.agents/skills/gsap-scrolltrigger/SKILL.md` | Camera timelines, scroll choreography, and eased transitions in `web/`. |
+| `web3d-integration-patterns` | `D:/Competitions/NHAI/.agents/skills/web3d-integration-patterns/SKILL.md` | Integrating Three.js, GSAP, React, and MapLibre cleanly inside `web/`. |
+| `modern-web-design` | `D:/Competitions/NHAI/.agents/skills/modern-web-design/SKILL.md` | Responsive editorial layout, motion restraint, and web performance patterns. |
 | `chrome-extensions` | `D:/Competitions/NHAI/.agents/skills/chrome-extensions/SKILL.md` | Only if building a Chrome extension. |
 | `ai-research-writing-skill` | `C:/Users/vaibh/.gemini/config/skills/ai-research-writing-skill/SKILL.md` | Paper story, claim-evidence mapping, figures/tables, citation checks, reviewer critique, LaTeX checks. |
 
 ## 3. Core Engineering Rules
 1. **Plan before you build**: Outline design, test plan, assumptions, and questions (3 options each with rationales) before major changes. Wait for user approval.
 2. **Document every change**: Update `CHANGELOG.md` with version number, timestamp, rationale, and rollback/forward-fix notes.
-3. **Escape plan**: Every release tag preserves rollback capability. Keep frozen v1 tagged at `v1.0.0-aivb2027-frozen`.
+3. **Escape plan**: Every release tag preserves rollback capability. Keep frozen v1 tagged at `v1.0.0-frozen`.
 4. **Quarantine flaky tests**: Tag unreliable tests with `quarantine` and a dated follow-up note; still run and report them separately.
 5. **Structured visibility**: Emit clear logs/headers with run tag, parameters, timestamp, git short SHA, and error categories.
 6. **Never hardcode secrets**: Never commit `.env`, `kaggle.json`, SSH keys, tokens, emails/receipts, or API keys.
 7. **Absolute paths in configs/docs**: Reference files explicitly by absolute path when documenting machine locations (e.g., `D:/Competitions/NHAI/RetroScan_Repo/...`). Use `pathlib` safely inside portable scripts.
 8. **Sync architecture docs**: Every architectural change updates `docs/ARCHITECTURE_DIAGRAM.mmd` and `docs/ARCHITECTURE_DOCUMENTATION.md` in the same commit/PR.
-9. **Branch and PR workflow**: Never push directly to `main`. Use `feat/`, `fix/`, or `chore/` branches and PR checklists (tests updated, docs updated, changelog updated).
+9. **Branch and PR workflow**: Never push directly to `main`. Use `feat/`, `fix/`, or `chore/` branches and PR checklists (tests updated, docs updated, changelog updated). Always provide a concise, copy-pasteable PR title and description for every PR. Keep PR descriptions, commit messages, and public docs strictly public-facing: include only technical changes, verification results, rollback notes, and checklists. Never include internal assistant commentary, personal notes, caveats, or user instructions inside PR descriptions; keep those in chat. Confirm CI workflows (`.github/workflows/ci.yml`) and full local tests pass before recommending merge.
 10. **Test everything, every time**: Run `testing/run_all_test_scripts.ps1` (Windows) or `testing/run_all_test_scripts.sh` (Linux/Colab) after every code change and log results in `cursor_log.md`.
 11. **Diagnose before treating**: For bugs, list 5 to 7 possible causes, narrow to 1 to 2 root causes, verify with logs/repro, then fix the root cause permanently.
 12. **Production-ready & Windows-safe code**: Handle empty arrays/tiles, NaNs, missing files, and zero detections. Use `with` for all files and `np.load(...)`. Use `os.replace` for atomic writes. Use `encoding="utf-8"` for text files. Avoid inner double quotes in PowerShell one-liners. Always use `python -m pip`, never bare `pip` (lab PC blocks `pip.exe`).

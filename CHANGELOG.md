@@ -3,6 +3,24 @@
 All notable changes to RetroScan are documented in this file.
 Format: Semantic Versioning, ISO date/time (IST), rationale, and rollback notes.
 
+## [1.1.1-ci] - 2026-12-28 (branch `fix/ci-and-pages-deploy`)
+### Summary
+- Diagnosed GitHub Actions run `52261516432` failure on `main`: `npm ci`, `typecheck`, `vitest` (2/2 files, 5/5 tests), and `vite build` all passed; `actions/configure-pages@v5` failed with `HttpError: Not Found` because GitHub Pages had not been initialized in repository settings.
+- Added `.github/workflows/ci.yml` running `web-ci`, `python-ci` (including `export_web_crops.py --selftest`, `build_web_data.py` drift check, and `run_all_test_scripts.sh --no-log --python-only`), and `repo-hygiene` (forbidden files, em/en dashes, wording check) on every `pull_request` and `push` to `main`.
+- Upgraded `.github/workflows/deploy-pages.yml` to Node 24 native actions (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`) and added a GitHub Pages API preflight check so `push` skips cleanly with a notice when Pages is unconfigured while `workflow_dispatch` fails fast with an actionable error.
+- Added `pyproj>=3.7.0` to `requirements-laptop.txt` so fresh environments and CI can run `web/scripts/build_web_data.py`.
+- Updated `testing/run_all_test_scripts.ps1` and `testing/run_all_test_scripts.sh` (with `--no-log` and `--python-only`) to include `export_web_crops.py --selftest` and `web/` typecheck, Vitest, and build checks.
+- Updated `AGENTS.md` (fixed stale tag reference `v1.0.0-frozen`, added 3D/web skills, and codified public-only concise PR description and CI gate rules), `docs/ARCHITECTURE_DIAGRAM.mmd`, and `docs/ARCHITECTURE_DOCUMENTATION.md`.
+
+### Architectural Decisions
+- Kept PR checks (`ci.yml`) read-only and separate from deployment (`deploy-pages.yml`) so unmerged PRs never request `pages: write` or `id-token: write`.
+- Used a preflight status check (`GET /repos/{owner}/{repo}/pages`) instead of `enablement: true` because `GITHUB_TOKEN` lacks repository-admin rights to initialize Pages.
+
+### Rollback / Forward-Fix Path
+- Rollback: revert this merge commit on `main` to return to `v1.1.0-web`.
+- Forward-fix: patch under `.github/workflows/` or `testing/`, re-run `testing/run_all_test_scripts.ps1`, and open a `fix/` PR.
+- No database migrations or frozen v1 pipeline changes exist.
+
 ## [1.1.0-web] - 2026-12-28 (branch `feat/web-showcase`)
 ### Summary
 - Added the daylight-only static web showcase under `web/` (React 19, Vite 8, TypeScript, Tailwind CSS v4, Three.js 0.188, GSAP 3.15, MapLibre GL JS 6.23, Vitest 5).

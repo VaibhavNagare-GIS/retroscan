@@ -9,7 +9,7 @@
 
 RetroScan is an open, CPU-only Python pipeline that detects traffic signs in mobile LiDAR point clouds and reports a **relative brightness** descriptor for each detected sign. It is designed as a reproducible, low-cost screening tool for highway and urban survey scans.
 
-**Important scope note:** RetroScan does **not** output calibrated retroreflectivity values (`cd/lx/m^2`). Public mobile LiDAR benchmarks lack paired handheld retroreflectometer readings. Following future field validation with certified handheld meters, the workflow could support screening surveys for road agencies such as the National Highways Authority of India (NHAI).
+**Important scope note:** RetroScan does **not** output calibrated retroreflectivity (`cd/lx/m^2`). Public mobile LiDAR benchmarks lack paired handheld retroreflectometer readings. Following future field validation with certified handheld meters, the workflow could support screening surveys for road agencies such as the National Highways Authority of India (NHAI).
 
 ---
 

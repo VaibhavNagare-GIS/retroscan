@@ -5,7 +5,7 @@ Last verified: 2026-12-28.
 ## 1. Core Honest Finding
 No **public** mobile LiDAR point cloud dataset with paired per-sign handheld retroreflectometer measurements (`R_A` in `cd/lx/m^2`) was found during web and literature review.
 
-Because neither Paris-Lille-3D nor YEG3D includes retroreflectometer readings, RetroScan strictly reports **relative brightness** (not calibrated retroreflectivity values) and cannot currently claim validated pass/fail detection of worn or degraded signs under ASTM D4956, IRC:67, or MUTCD minimums.
+Because neither Paris-Lille-3D nor YEG3D includes retroreflectometer readings, RetroScan strictly reports **relative brightness** (not calibrated retroreflectivity) and cannot currently claim validated pass/fail detection of worn or degraded signs under ASTM D4956, IRC:67, or MUTCD minimums.
 
 ## 2. Verified Public Reports, Datasets, and Literature
 
