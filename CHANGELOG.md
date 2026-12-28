@@ -3,6 +3,26 @@
 All notable changes to RetroScan are documented in this file.
 Format: Semantic Versioning, ISO date/time (IST), rationale, and rollback notes.
 
+## [2.0.0-alpha] - 2026-12-28 (Branch `feat/v2-pipeline`)
+### Added
+- **Weinmann (2015) geometric features** (`src/retroscan/features_v2.py`, wired via `yeg3d_featurize.py --v2-features`): `w_planarity`, `w_linearity`, `w_sphericity`, `w_omnivariance`, `w_anisotropy`, `w_surface_var`, `w_aspect_ratio`, `w_flatness`, `w_pt_density`, `w_plane_rmse`, and `w_plane_inlier_3cm`.
+- **Fast YEG3D v2 benchmark** (`experiments/colab_yeg3d_v2_fast.py`): compares `RF_v1_repro`, `RF_v2_raw_plus_ratios`, `ET_v2`, `HGB_v2`, and `Ensemble_v2` on Drive CSVs using raw intensity stats, ratio features, sign-object sample weights, extent-aware NMS, and 0.01 macro+pooled OOF threshold grid.
+- **Paris-CARLA-3D evaluator** (`experiments/pc3d_eval.py`): self-contained single-pass loader supporting `official` and `lofo` splits, matching extent-aware NMS in train and test, optional `--ref-hist` for `v1_frozen` vs `tail_preserve` LUT, and `--cache-dir`.
+- **Regression test suite** (`testing/test_regressions.py`): 12 pytest checks covering LUT tail preservation, pre-LUT `raw_sat`, inner OOF 40 m buffer, extent-aware NMS, `BikeLane` label fix, full-segment bootstrap, empty tile/ctx guards, overflow-proof coordinate keys, `features_v2` plane vs noise, Colab v2 without `--raw-dir`, zero em/en dashes in docs, and git security hygiene.
+- **Gitignore cache guard**: ignored `cache/` folders so extracted feature CSV caches never pollute tracked results.
+
+### Verified Results Added (Raw Mode, Local Disk, 2026-12-28)
+- **Paris-CARLA-3D Real (`results/v2_experiments/pc3d/pc3d_summary.txt`, 6 files, 71 scored sign objects <= 20 m, 25 in official test split)**:
+  - Official split (`rf`, thr 0.20): 14/25 hit, 9 FP, P 60.9% [41%-78%], R 56.0% [37%-73%], F1 58.3%.
+  - Official split (`hgb`, thr 0.20): 12/25 hit, 2 FP, P 85.7% [60%-96%], R 48.0% [30%-67%], F1 61.5%.
+  - LOFO-6 (`rf`): 36/71 hit, 6 FP, P 85.7% [72%-93%], R 50.7% [39%-62%], F1 63.7%.
+  - LOFO-6 (`hgb`): 31/71 hit, 6 FP, P 83.8% [69%-92%], R 43.7% [33%-55%], F1 57.4%.
+  - Note: Recall is limited by the known firmware intensity shift between drives (`Soufflot0/1/4/5` dim vs `Soufflot2/3` bright); LUT comparison (`--ref-hist`) is queued for Colab Pro.
+
+### Rollback / Forward-Fix Path
+- Frozen v1 baseline remains intact at `v1.0.0-aivb2027-frozen` and `results/v1_frozen/`.
+- Rollback: `git checkout fix/audit-bugs` or `git checkout v1.0.0-aivb2027-frozen`.
+
 ## [1.1.0] - 2026-12-28 (Branch `fix/audit-bugs`)
 ### Fixed
 - **Intensity LUT tail crush & dead `sat` feature** (`yeg3d_calibrate.py`, `retroscan_step3.py`, `yeg3d_featurize.py`): Added `match_tail_preserve()` (`--lut-mode tail_preserve`, keeps `lut[255] == 255`) and optional `--preserve-raw-stats` sidecar to compute `raw_sat`, `raw_refl_mean`, and `raw_refl_p90` before LUT mapping. Default remains `v1_frozen` for exact v1 reproducibility.

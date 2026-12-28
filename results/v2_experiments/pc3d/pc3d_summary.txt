@@ -1,0 +1,7 @@
+Paris-CARLA-3D RetroScan Evaluation (timestamp=2026-12-28 05:48:31, files=['Soufflot0', 'Soufflot3', 'Soufflot1', 'Soufflot2', 'Soufflot4', 'Soufflot5'])
+
+===== LUT mode: raw =====
+  official (rf, thr 0.20): accepted   23  hit  14/25  FP   9 (signboards ignored   9)  P 60.9% [41%-78%]  R 56.0% [37%-73%]  F1 58.3%
+  lofo-6 (rf): accepted   42  hit  36/71  FP   6 (signboards ignored   6)  P 85.7% [72%-93%]  R 50.7% [39%-62%]  F1 63.7%
+  official (hgb, thr 0.20): accepted   14  hit  12/25  FP   2 (signboards ignored   2)  P 85.7% [60%-96%]  R 48.0% [30%-67%]  F1 61.5%
+  lofo-6 (hgb): accepted   37  hit  31/71  FP   6 (signboards ignored   6)  P 83.8% [69%-92%]  R 43.7% [33%-55%]  F1 57.4%

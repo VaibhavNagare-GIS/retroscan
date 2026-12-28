@@ -73,6 +73,7 @@ def bucket(zd, bd, keys, h, lut, hc, TS, Mg, chunk=4_000_000, save_raw=False):
 def feat_block(v, a, raw_refl=None):
     """Same chain as retroscan_apply.featurize, returning voxel brightness values. Optional raw_refl keeps pre-LUT intensity stats."""
     S2.SENSOR_H = S3.SENSOR_H = S5.SENSOR_H = A.SENSOR_H = a.sensor_h
+    use_v2 = bool(getattr(a, "v2_features", False))
     with contextlib.redirect_stdout(io.StringIO()):
         try:
             hs = v["z"] - (v["z_origin"] - S2.SENSOR_H)
@@ -82,6 +83,8 @@ def feat_block(v, a, raw_refl=None):
                 return pd.DataFrame(), None
             C = S2.candidates(v, tmin, a.chunk)
             cand_raw = np.asarray(raw_refl, dtype="f4")[cand_m] if raw_refl is not None else None
+            if cand_raw is not None and len(cand_raw) != len(C):
+                raise ValueError(f"raw_refl alignment mismatch: {len(cand_raw)} vs {len(C)}")
         except ValueError:
             return pd.DataFrame(), None
         cloud = S5.build_ctx(v, a.vox, a.chunk)
@@ -96,6 +99,9 @@ def feat_block(v, a, raw_refl=None):
                 continue
             cl = cl.merge(S5.ctx_features(cl, cloud, T), on="cid", how="left")
             cl = cl.merge(S6.more_features(cl, cloud), on="cid", how="left")
+            if use_v2:
+                import features_v2 as F2
+                cl = cl.merge(F2.v2_features_for_clusters(C, T, a.vox, a.eps, 10, cl), on="cid", how="left")
             parts.append(cl.assign(T=T))
     return (pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()), cloud
 
@@ -109,7 +115,7 @@ def run(a):
     lut = np.arange(256, dtype="f4") if a.lut == "identity" else np.array(IO.jload(w / "calib" / "lut.json")["zones"][str(a.zone)], "f4")
     with np.load(w / "calib" / f"ground_zone{a.zone}.npz") as g:
         keys, h = g["keys"], g["h"]
-    save_raw = getattr(a, "preserve_raw_stats", False)
+    save_raw = bool(getattr(a, "preserve_raw_stats", False) or getattr(a, "v2_features", False))
     if a.ground == "constant":
         h = np.full_like(h, np.median(h))                      # side experiment: one scanner height per zone, no local ground correction
     hc = get_hc(w, a.hc)
@@ -133,7 +139,10 @@ def run(a):
         ti, tj = (int(t) for t in p.stem[1:].split("_"))
         fo, fh_ = bd / f"{p.stem}.csv", bd / f"{p.stem}.npy"
         if fo.exists():
-            df = pd.read_csv(fo)
+            try:
+                df = pd.read_csv(fo) if fo.stat().st_size > 2 else pd.DataFrame()
+            except pd.errors.EmptyDataError:
+                df = pd.DataFrame()
             hist += np.load(fh_)
         else:
             v = np.fromfile(p, DT)
@@ -223,6 +232,7 @@ if __name__ == "__main__":
     p.add_argument("--ts", type=int, nargs="+", default=[60, 80, 101]); p.add_argument("--vox", type=float, default=0.1); p.add_argument("--eps", type=float, default=0.3)
     p.add_argument("--chunk", type=int, default=3_000_000)
     p.add_argument("--preserve-raw-stats", dest="preserve_raw_stats", action="store_true", help="compute raw_sat, raw_refl_mean, raw_refl_p90 before LUT mapping")
+    p.add_argument("--v2-features", dest="v2_features", action="store_true", help="append Weinmann/plane-inlier v2 features and raw intensity stats")
     a = p.parse_args()
     a.root = str(IO.find_root(a.root))
     run(a)

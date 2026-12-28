@@ -51,6 +51,6 @@ PC3D = '/content/drive/MyDrive/retroscan/pc3d'
 OUT = '/content/drive/MyDrive/retroscan/results_pc3d_v2'
 
 !python "$REPO/experiments/pc3d_eval.py" --selftest
-!python "$REPO/experiments/pc3d_eval.py" --pc3d-dir "$PC3D" --out "$OUT" --mode both
+!python "$REPO/experiments/pc3d_eval.py" --pc3d-dir "$PC3D" --out "$OUT" --mode both --ref-hist "/content/drive/MyDrive/retroscan/pll3d_reflectance_hist.json"
 !cat "$OUT/pc3d_summary.txt"
 ```

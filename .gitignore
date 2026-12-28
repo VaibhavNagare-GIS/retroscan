@@ -38,6 +38,7 @@ client_secret*.json
 *.7z
 
 # Scratch, run caches, and logs
+cache/
 tiles*/
 logs/
 *.tmp
