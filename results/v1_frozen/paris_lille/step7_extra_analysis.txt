@@ -1,0 +1,14 @@
+Extra analysis of step7_detections_1.csv (rerun with residual-trend test). dp3 = reflectance / cos(incidence)^0.63, top-quarter mean of unsaturated face points (cos>=0.3).
+described: 117 (true 93, false 24); true per section: {'Lille1': 58, 'Lille2': 28, 'Paris': 7}
+desc_raw: median true 162.4, false 131.6, AUC true-vs-false 0.59
+dp3: median true 222.6, false 187.5, AUC true-vs-false 0.60
+desc_d2: median true 87.0, false 70.4, AUC true-vs-false 0.61
+per-section medians (true detections):
+         desc_raw    dp3  theta_med  r_med  sat_share
+section                                              
+Lille1      184.1  237.7       54.3    6.5        0.0
+Lille2      151.6  214.6       60.9    8.2        0.0
+Paris       117.0  182.6       61.0    8.6        0.0
+Spearman of sign descriptor with median viewing angle: raw -0.56, corrected -0.07; with median range: raw -0.11, corrected -0.26
+dp3 quantiles (true): {0.1: 121.0, 0.25: 190.0, 0.5: 223.0, 0.75: 253.0, 0.9: 264.0} (values can exceed 255: relative descriptor, not capped)
+signs with sat_share > 0.3: 3 | median face points 787.0

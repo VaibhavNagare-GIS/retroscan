@@ -1,0 +1,39 @@
+E1 leave-one-zone-out on zones [1, 2, 3, 4, 5, 6, 7]
+buffer 40 m around the test zone's path removed from training; random forest 300 trees; operating points: best F1, best recall with precision >= 0.8
+
+cluster check (share of scored sign objects that have a sign cluster at T=60; this is NOT the plan's ceiling, which needs bright points: see yeg3d_ceiling.py):
+   zone 1: 45/56 = 80%   <-- BELOW 85%
+   zone 2: 65/83 = 78%   <-- BELOW 85%
+   zone 3: 42/46 = 91%
+   zone 4: 159/206 = 77%   <-- BELOW 85%
+   zone 5: 101/114 = 89%
+   zone 6: 216/273 = 79%   <-- BELOW 85%
+   zone 7: 84/122 = 69%   <-- BELOW 85%
+
+===== E1/E3 feature set 'full', seed 0  (118 s)  training rows removed by the buffer per test zone: {1: 0, 2: 0, 3: 158, 4: 0, 5: 0, 6: 147, 7: 0}
+-- full seed 0, operating point f1
+   zone 1  thr 0.35  accepted   53  hit  43/56  FP  10 (signboards ignored  10)  P 81.1% [69%-89%]  R 76.8% [64%-86%]  F1 78.9%
+   zone 2  thr 0.40  accepted   78  hit  65/83  FP  12 (signboards ignored  12)  P 84.4% [75%-91%]  R 78.3% [68%-86%]  F1 81.2%
+   zone 3  thr 0.40  accepted   45  hit  41/46  FP   4 (signboards ignored   4)  P 91.1% [79%-96%]  R 89.1% [77%-95%]  F1 90.1%
+   zone 4  thr 0.30  accepted  205  hit 179/206 FP  25 (signboards ignored  25)  P 87.7% [83%-92%]  R 86.9% [82%-91%]  F1 87.3%
+   zone 5  thr 0.35  accepted  115  hit 104/114 FP  11 (signboards ignored  11)  P 90.4% [84%-95%]  R 91.2% [85%-95%]  F1 90.8%
+   zone 6  thr 0.35  accepted  232  hit 219/273 FP  10 (signboards ignored  10)  P 95.6% [92%-98%]  R 80.2% [75%-85%]  F1 87.3%
+   zone 7  thr 0.40  accepted  115  hit  97/122 FP  17 (signboards ignored  17)  P 85.1% [77%-90%]  R 79.5% [71%-86%]  F1 82.2%
+   POOLED        accepted  843  hit 748/900 FP  89 (signboards ignored  89)  P 89.4% [87%-91%]  R 83.1% [81%-85%]  F1 86.1%
+-- full seed 0, operating point precision
+   zone 1  thr 0.20  accepted   61  hit  47/56  FP  14 (signboards ignored  14)  P 77.0% [65%-86%]  R 83.9% [72%-91%]  F1 80.3%
+   zone 2  thr 0.20  accepted   84  hit  65/83  FP  18 (signboards ignored  18)  P 78.3% [68%-86%]  R 78.3% [68%-86%]  F1 78.3%
+   zone 3  thr 0.20  accepted   56  hit  42/46  FP  14 (signboards ignored  14)  P 75.0% [62%-84%]  R 91.3% [80%-97%]  F1 82.4%
+   zone 4  thr 0.20  accepted  217  hit 184/206 FP  32 (signboards ignored  32)  P 85.2% [80%-89%]  R 89.3% [84%-93%]  F1 87.2%
+   zone 5  thr 0.20  accepted  121  hit 104/114 FP  17 (signboards ignored  17)  P 86.0% [79%-91%]  R 91.2% [85%-95%]  F1 88.5%
+   zone 6  thr 0.20  accepted  254  hit 232/273 FP  18 (signboards ignored  18)  P 92.8% [89%-95%]  R 85.0% [80%-89%]  F1 88.7%
+   zone 7  thr 0.20  accepted  142  hit 100/122 FP  41 (signboards ignored  41)  P 70.9% [63%-78%]  R 82.0% [74%-88%]  F1 76.0%
+   POOLED        accepted  935  hit 774/900 FP 154 (signboards ignored 154)  P 83.4% [81%-86%]  R 86.0% [84%-88%]  F1 84.7%
+
+===== bootstrap (full set, seed 0)
+   f1: bootstrap over 246 segments (10000 resamples, 95%): P 86.9% to 91.7%  R 80.2% to 85.9%  F1 83.9% to 88.3%
+   precision: bootstrap over 248 segments (10000 resamples, 95%): P 80.3% to 86.6%  R 83.3% to 88.6%  F1 82.3% to 87.0%
+
+===== secondary geometry-based match (full set, seed 0; class labels and the 50% purity rule not used)
+   f1: accepted 843  signs found 779/900 (86.6%)  false 63 (92.5% of detections are within 1.5 m of a sign)  of the false ones, 3 lie within 3.0 m of a sign
+   precision: accepted 935  signs found 807/900 (89.7%)  false 120 (87.2% of detections are within 1.5 m of a sign)  of the false ones, 13 lie within 3.0 m of a sign

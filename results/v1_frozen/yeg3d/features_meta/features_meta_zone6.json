@@ -1,0 +1,23 @@
+{
+ "zone": 6,
+ "clusters": 13216,
+ "sign_objects_scored": 273,
+ "scene_p90": 43.05,
+ "hc": 2.2399978637695312,
+ "ts": [
+  60,
+  80,
+  101
+ ],
+ "vox": 0.1,
+ "eps": 0.3,
+ "tile": 150.0,
+ "margin": 25.0,
+ "seconds": 175,
+ "clusters_that_are_signs": 709,
+ "sign_objects_with_a_cluster": 257,
+ "gate_dropped_clusters": 1766,
+ "gate_dropped_sign_clusters": 36,
+ "gate_dropped_sign_objects": 23,
+ "gate_dropped_sign_objects_never_kept": 3
+}

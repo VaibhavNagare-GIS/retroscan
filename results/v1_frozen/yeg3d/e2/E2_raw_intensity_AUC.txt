@@ -1,0 +1,26 @@
+E2 unchanged Paris-Lille-3D model on YEG3D zones [1, 2, 3, 4, 5, 6, 7]; model trained on ['Lille1', 'Lille2', 'Paris']; thresholds from Paris-Lille-3D training predictions: F1 point 0.45, precision point 0.45
+
+zone 1 cluster ranking, threshold free: ROC AUC 0.806, average precision 0.535
+zone 1 f1        thr 0.45  accepted   83  hit  28/56  FP  55 (signboards ignored  55)  P 33.7% [24%-44%]  R 50.0% [37%-63%]  F1 40.3%
+zone 1 precision thr 0.45  accepted   83  hit  28/56  FP  55 (signboards ignored  55)  P 33.7% [24%-44%]  R 50.0% [37%-63%]  F1 40.3%
+zone 2 cluster ranking, threshold free: ROC AUC 0.927, average precision 0.579
+zone 2 f1        thr 0.45  accepted  115  hit  40/83  FP  75 (signboards ignored  75)  P 34.8% [27%-44%]  R 48.2% [38%-59%]  F1 40.4%
+zone 2 precision thr 0.45  accepted  115  hit  40/83  FP  75 (signboards ignored  75)  P 34.8% [27%-44%]  R 48.2% [38%-59%]  F1 40.4%
+zone 3 cluster ranking, threshold free: ROC AUC 0.972, average precision 0.858
+zone 3 f1        thr 0.45  accepted   68  hit  38/46  FP  29 (signboards ignored  29)  P 56.7% [45%-68%]  R 82.6% [69%-91%]  F1 67.3%
+zone 3 precision thr 0.45  accepted   68  hit  38/46  FP  29 (signboards ignored  29)  P 56.7% [45%-68%]  R 82.6% [69%-91%]  F1 67.3%
+zone 4 cluster ranking, threshold free: ROC AUC 0.887, average precision 0.518
+zone 4 f1        thr 0.45  accepted  171  hit  91/206 FP  80 (signboards ignored  80)  P 53.2% [46%-61%]  R 44.2% [38%-51%]  F1 48.3%
+zone 4 precision thr 0.45  accepted  171  hit  91/206 FP  80 (signboards ignored  80)  P 53.2% [46%-61%]  R 44.2% [38%-51%]  F1 48.3%
+zone 5 cluster ranking, threshold free: ROC AUC 0.947, average precision 0.669
+zone 5 f1        thr 0.45  accepted  101  hit  55/114 FP  46 (signboards ignored  46)  P 54.5% [45%-64%]  R 48.2% [39%-57%]  F1 51.2%
+zone 5 precision thr 0.45  accepted  101  hit  55/114 FP  46 (signboards ignored  46)  P 54.5% [45%-64%]  R 48.2% [39%-57%]  F1 51.2%
+zone 6 cluster ranking, threshold free: ROC AUC 0.918, average precision 0.694
+zone 6 f1        thr 0.45  accepted  276  hit 160/273 FP 116 (signboards ignored 116)  P 58.0% [52%-64%]  R 58.6% [53%-64%]  F1 58.3%
+zone 6 precision thr 0.45  accepted  276  hit 160/273 FP 116 (signboards ignored 116)  P 58.0% [52%-64%]  R 58.6% [53%-64%]  F1 58.3%
+zone 7 cluster ranking, threshold free: ROC AUC 0.927, average precision 0.677
+zone 7 f1        thr 0.45  accepted  129  hit  63/122 FP  66 (signboards ignored  66)  P 48.8% [40%-57%]  R 51.6% [43%-60%]  F1 50.2%
+zone 7 precision thr 0.45  accepted  129  hit  63/122 FP  66 (signboards ignored  66)  P 48.8% [40%-57%]  R 51.6% [43%-60%]  F1 50.2%
+
+POOLED f1        accepted  943  hit 475/900 FP 467 (signboards ignored 467)  P 50.4% [47%-54%]  R 52.8% [50%-56%]  F1 51.6%
+POOLED precision accepted  943  hit 475/900 FP 467 (signboards ignored 467)  P 50.4% [47%-54%]  R 52.8% [50%-56%]  F1 51.6%

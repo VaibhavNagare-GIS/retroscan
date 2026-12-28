@@ -1,0 +1,7 @@
+# Lab PC (Windows, Python 3.12.10) blocks some newest wheels (Application Control). These exact versions import fine there.
+# Always install with: python -m pip install ...   (pip.exe itself is blocked on the lab PC)
+numpy==2.2.6
+pandas==2.2.3
+scipy==1.15.3
+scikit-learn==1.6.1
+matplotlib==3.10.3

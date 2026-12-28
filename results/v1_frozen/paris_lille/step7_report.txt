@@ -1,0 +1,46 @@
+===== 117 detections described (93 true, 24 false); saturation: 9% of true detections have more than 10% of face points at 255, 3% more than 30% =====
+
+incidence-angle response (true detections): median over signs of the 75th percentile of reflectance in each bin
+   0-14 deg:  229.8   (30 signs)
+  15-29 deg:  224.0   (39 signs)
+  30-44 deg:  176.0   (45 signs)
+  45-59 deg:  132.0   (57 signs)
+  60-74 deg:  109.0   (63 signs)
+  75-90 deg:   50.5   (55 signs)
+
+range response at near-normal incidence (cos >= 0.866), same statistic
+   0- 5 m:  232.0   (9 signs)
+   5- 8 m:  238.6   (18 signs)
+   8-11 m:  227.0   (13 signs)
+  11-14 m:  230.5   (9 signs)
+  14-21 m:  169.2   (8 signs)
+
+median per-sign Spearman correlation of reflectance with cos(incidence): +0.35, with range: -0.01
+
+split-half repeatability: Spearman rho across true detections between the descriptor from the lower and upper half of the face points
+  (higher = the correction makes a sign's brightness more repeatable)   split by range | split by incidence
+  raw   +0.85 (n=92)     +0.89 (n=92)
+  ang   +0.57 (n=92)     +0.80 (n=92)
+  d2    +0.90 (n=92)     +0.94 (n=92)
+  both  +0.85 (n=92)     +0.92 (n=92)
+  raw = reflectance as stored; ang = divided by cos(incidence); d2 = times (range/10)^2 (the old paper's term); both = d2 and ang
+
+residual trend (the clean test): median per-sign Spearman correlation of the corrected reflectance with cos(incidence) and with range; 0 = fully corrected
+  correction              vs cos(inc)   vs range
+  / cos^0.0                +0.27         +0.05
+  / cos^0.25               +0.18         +0.07
+  / cos^0.5                +0.04         +0.02
+  / cos^0.63               -0.01         +0.02
+  / cos^0.75               -0.05         +0.03
+  / cos^1.0                -0.14         -0.00
+  x range^2 (old term)     +0.23         +0.28
+  best exponent on all true detections: k = 0.63
+  leave-one-section-out: k chosen on the other sections, residual trend with cos on the held-out section (k chosen | none | k=1)
+    Lille1  k=0.5  +0.06 | +0.28 | -0.19   (n=58)
+    Lille2  k=0.63 -0.04 | +0.17 | -0.11   (n=28)
+    Paris   k=0.63 -0.04 | +0.52 | -0.16   (n=7)
+  signs with any near-normal view (0 to 29 deg): 41 of 93; median viewing angle 56 deg
+
+true versus false detections, medians: desc_raw 162.36 vs 131.63; sat_share 0.00 vs 0.00; rho_cos 0.35 vs 0.24; theta_med 55.92 vs 47.20; r_med 7.47 vs 7.11
+
+not described (no plane or too few points): 1 of 118

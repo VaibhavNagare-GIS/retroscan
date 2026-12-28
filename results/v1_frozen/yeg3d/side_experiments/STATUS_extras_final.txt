@@ -1,0 +1,6 @@
+_const: done, see results_const\E1_summary.txt (1024 s)
+_lowT: done, see results_lowT\E1_summary.txt (2607 s)
+_gate: done, see results_gate\E1_summary.txt (2742 s)
+_raw: done, see results_raw\E1_summary.txt (2833 s)
+_hc_lo: done, see results_hc_lo\E1_summary.txt (2955 s)
+_hc_hi: done, see results_hc_hi\E1_summary.txt (3078 s)

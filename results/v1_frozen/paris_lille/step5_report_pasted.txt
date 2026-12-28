@@ -1,0 +1,21 @@
+(Console output of retroscan_step5.py pasted by the user; step5_report.txt itself was not uploaded. Progress lines removed.)
+===== how well each feature separates traffic-sign clusters from the rest (AUC, 0.5 = useless) =====
+n 0.83  e1 0.55  e2 0.72  e3 0.50  nz 0.19  zmin 0.53  zmax 0.56  refl_mean 0.84  refl_p90 0.89  sat 0.60  r_med 0.35  T 0.49  cop 0.42  beh 0.26  frt 0.29  face_p90 0.83  face_mean 0.76  face_bright 0.86
+
+===== LOSO, random forest, base features: threshold chosen inside the two training sections =====
+Lille1  thr 0.20  accepted   159  hit  61/82   FP   96 (signboards ignored   95)  P 38.9% [32%-47%]  R 74.4%  F1 51.0%
+Lille2  thr 0.20  accepted    57  hit  27/39   FP   28 (signboards ignored   27)  P 49.1% [36%-62%]  R 69.2%  F1 57.4%
+Paris   thr 0.60  accepted    13  hit   6/17   FP    7 (signboards ignored    7)  P 46.2% [23%-71%]  R 35.3%  F1 40.0%
+POOLED  accepted   229  hit  94/138  FP  131 (signboards ignored  129)  P 41.8% [36%-48%]  R 68.1%  F1 51.8%
+
+===== LOSO, random forest, base + context features: threshold chosen inside the two training sections =====
+Lille1  thr 0.20  accepted   145  hit  67/82   FP   76 (signboards ignored   73)  P 46.9% [39%-55%]  R 81.7%  F1 59.6%
+Lille2  thr 0.20  accepted    38  hit  27/39   FP   10 (signboards ignored    9)  P 73.0% [57%-85%]  R 69.2%  F1 71.1%
+Paris   thr 0.55  accepted    11  hit   5/17   FP    6 (signboards ignored    6)  P 45.5% [21%-72%]  R 29.4%  F1 35.7%
+POOLED  accepted   194  hit  99/138  FP   92 (signboards ignored   88)  P 51.8% [45%-59%]  R 71.7%  F1 60.2%
+
+===== missed traffic signs (39): why =====
+no cluster owns the sign: 19 | a cluster exists but the classifier gave it a low score: 20
+few bright points (b60 < 30): 18  | b101 < 30: 30
+
+feature importance (all sections, descriptive): refl_p90 0.17, refl_mean 0.12, face_p90 0.10, face_bright 0.09, nz 0.07, cop 0.07, zmin 0.06, zmax 0.05, n 0.05, face_mean 0.05

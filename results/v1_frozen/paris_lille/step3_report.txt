@@ -1,0 +1,23 @@
+===== leave-one-section-out: rules tuned on the other two sections, scored on this one =====
+
+Lille1 (train ['Lille2', 'Paris']) rules {'nmin': 80, 'e1max': 2.0, 'e2min': 0.3, 'thick': 0.3, 'hlow': 1.0, 'mean': 80, 'T': 60}
+  RULES         accepted    66  hit  35/82   FP   31 (signboards ignored   31)  P 53.0% [41%-65%]  R 42.7%  F1 47.3%
+  RANDOM FOREST accepted    36  hit  29/82   FP    7 (signboards ignored    7)  P 80.6% [65%-90%]  R 35.4%  F1 49.2%
+  funnel (traffic sign objects): total 82 -> own a cluster 65 -> within size limits 65 -> accepted 35
+
+Lille2 (train ['Lille1', 'Paris']) rules {'nmin': 40, 'e1max': 2.0, 'e2min': 0.1, 'thick': 0.3, 'hlow': 1.0, 'mean': 100, 'T': 80}
+  RULES         accepted    24  hit  18/39   FP    6 (signboards ignored    6)  P 75.0% [55%-88%]  R 46.2%  F1 57.1%
+  RANDOM FOREST accepted    21  hit  18/39   FP    3 (signboards ignored    3)  P 85.7% [65%-95%]  R 46.2%  F1 60.0%
+  funnel (traffic sign objects): total 39 -> own a cluster 30 -> within size limits 29 -> accepted 18
+
+Paris (train ['Lille1', 'Lille2']) rules {'nmin': 40, 'e1max': 2.0, 'e2min': 0.2, 'thick': 0.3, 'hlow': 1.5, 'mean': 100, 'T': 80}
+  RULES         accepted    12  hit   4/17   FP    8 (signboards ignored    8)  P 33.3% [14%-61%]  R 23.5%  F1 27.6%
+  RANDOM FOREST accepted    13  hit   5/17   FP    8 (signboards ignored    8)  P 38.5% [18%-64%]  R 29.4%  F1 33.3%
+  funnel (traffic sign objects): total 17 -> own a cluster 12 -> within size limits 12 -> accepted 4
+
+===== pooled held-out (each section scored with rules tuned on the other two) =====
+  RULES         accepted   102  hit  57/138  FP   45 (signboards ignored   45)  P 55.9% [46%-65%]  R 41.3%  F1 47.5%
+  RANDOM FOREST accepted    70  hit  52/138  FP   18 (signboards ignored   18)  P 74.3% [63%-83%]  R 37.7%  F1 50.0%
+
+in-sample reference (tuned on all three, OPTIMISTIC, do not report as a result): {'nmin': 40, 'e1max': 2.0, 'e2min': 0.1, 'thick': 0.3, 'hlow': 1.0, 'mean': 100, 'T': 80}
+  accepted    93  hit  69/138  FP   24 (signboards ignored   24)  P 74.2% [64%-82%]  R 50.0%  F1 59.7%

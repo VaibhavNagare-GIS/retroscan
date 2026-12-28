@@ -1,0 +1,80 @@
+label,what,cls,share,n_cluster,n_sign,zone
+1038,no cluster within 1.5 m (at any T),,,0,1612,1
+1053,no cluster within 1.5 m (at any T),,,0,1484,1
+1003,bright non-sign points dominate the cluster,Pole,0.9034157832744404,849,526,2
+1009,no cluster within 1.5 m (at any T),,,0,4342,2
+1011,no cluster within 1.5 m (at any T),,,0,3551,2
+1015,no cluster within 1.5 m (at any T),,,0,6617,2
+1021,no cluster within 1.5 m (at any T),,,0,4416,2
+1022,bright non-sign points dominate the cluster,Pole,0.6131718395155186,1321,1656,2
+1028,no cluster within 1.5 m (at any T),,,0,3303,2
+1030,no cluster within 1.5 m (at any T),,,0,9503,2
+1037,no cluster within 1.5 m (at any T),,,0,5805,2
+1041,bright non-sign points dominate the cluster,Pole,0.5734341252699784,5556,3838,2
+1049,no cluster within 1.5 m (at any T),,,0,3987,2
+1059,bright non-sign points dominate the cluster,Pole,0.7174813587406794,1207,1531,2
+1064,another sign object owns the cluster (merged signs),Sign,0.5644114921223355,1079,442,2
+1066,no cluster within 1.5 m (at any T),,,0,5176,2
+1069,no cluster within 1.5 m (at any T),,,0,5911,2
+1077,bright non-sign points dominate the cluster,Pole,0.5045691906005222,1532,1980,2
+1081,bright non-sign points dominate the cluster,Pole,0.5388251181634031,1481,1857,2
+1001,another sign object owns the cluster (merged signs),Sign,0.9777777777777776,765,857,3
+1009,no cluster within 1.5 m (at any T),,,0,56,3
+1022,bright non-sign points dominate the cluster,HighVegetation,0.5170731707317073,410,230,3
+1055,bright non-sign points dominate the cluster,Pole,0.6958250497017893,1006,958,4
+1060,no cluster within 1.5 m (at any T),,,0,7028,4
+1065,no cluster within 1.5 m (at any T),,,0,9276,4
+1075,no cluster within 1.5 m (at any T),,,0,1064,4
+1076,another sign object owns the cluster (merged signs),Pole,0.7354260089686099,2453,1601,4
+1078,bright non-sign points dominate the cluster,Pole,0.6599249121957127,8257,6249,4
+1080,no cluster within 1.5 m (at any T),,,0,1028,4
+1101,no cluster within 1.5 m (at any T),,,0,119,4
+1102,no cluster within 1.5 m (at any T),,,0,6576,4
+1108,no cluster within 1.5 m (at any T),,,0,5458,4
+1114,no cluster within 1.5 m (at any T),,,0,7969,4
+1118,no cluster within 1.5 m (at any T),,,0,3599,4
+1119,bright non-sign points dominate the cluster,Pole,0.6478338989818327,10018,6207,4
+1122,cluster is mostly this sign but under the 50% purity rule,Sign,0.4605175846051758,1507,1569,4
+1135,no cluster within 1.5 m (at any T),,,0,7276,4
+1145,no cluster within 1.5 m (at any T),,,0,9186,4
+1148,cluster is mostly this sign but under the 50% purity rule,Sign,0.4967320261437908,1224,1306,4
+1181,no cluster within 1.5 m (at any T),,,0,411,4
+1202,no cluster within 1.5 m (at any T),,,0,516,4
+1061,bright non-sign points dominate the cluster,Pole,0.8981042654028436,1266,546,5
+1075,bright non-sign points dominate the cluster,Pole,0.6048615036743923,1769,954,5
+1077,no cluster within 1.5 m (at any T),,,0,4250,5
+1078,bright non-sign points dominate the cluster,Pole,0.6119180127596037,7367,3233,5
+1085,no cluster within 1.5 m (at any T),,,0,3178,5
+1087,bright non-sign points dominate the cluster,Pole,0.7779833487511564,1081,800,5
+1094,no cluster within 1.5 m (at any T),,,0,3399,5
+1100,bright non-sign points dominate the cluster,Pole,0.8162291169451074,838,661,5
+1111,no cluster within 1.5 m (at any T),,,0,5193,5
+1042,no cluster within 1.5 m (at any T),,,0,140,6
+1077,no cluster within 1.5 m (at any T),,,0,670,6
+1090,no cluster within 1.5 m (at any T),,,0,1835,6
+1094,another sign object owns the cluster (merged signs),Sign,0.926060606060606,1650,573,6
+1096,no cluster within 1.5 m (at any T),,,0,701,6
+1097,bright non-sign points dominate the cluster,Pole,0.9508196721311476,61,425,6
+1151,another sign object owns the cluster (merged signs),Sign,0.595,1000,833,6
+1162,another sign object owns the cluster (merged signs),Sign,0.4039497307001795,2228,1305,6
+1166,no cluster within 1.5 m (at any T),,,0,189,6
+1174,no cluster within 1.5 m (at any T),,,0,7815,6
+1195,cluster is mostly this sign but under the 50% purity rule,Sign,0.4957410562180579,1761,1252,6
+1196,bright non-sign points dominate the cluster,Pole,0.7658930373360242,991,1016,6
+1203,bright non-sign points dominate the cluster,Signal,0.7488325550366911,2998,1317,6
+1204,bright non-sign points dominate the cluster,Signal,0.7081779053084648,3485,1033,6
+1223,bright non-sign points dominate the cluster,Signal,0.6485148514851485,2626,1107,6
+1264,another sign object owns the cluster (merged signs),Sign,0.6360832690824981,1297,189,6
+1004,no cluster within 1.5 m (at any T),,,0,7180,7
+1005,no cluster within 1.5 m (at any T),,,0,4850,7
+1009,no cluster within 1.5 m (at any T),,,0,7755,7
+1010,no cluster within 1.5 m (at any T),,,0,1828,7
+1021,no cluster within 1.5 m (at any T),,,0,5993,7
+1057,bright non-sign points dominate the cluster,Pole,0.9572192513368984,187,3488,7
+1058,bright non-sign points dominate the cluster,Pole,0.5158730158730159,126,779,7
+1063,no cluster within 1.5 m (at any T),,,0,2730,7
+1076,bright non-sign points dominate the cluster,Pole,0.8413878562577447,807,692,7
+1085,bright non-sign points dominate the cluster,Pole,0.5376884422110553,199,171,7
+1102,no cluster within 1.5 m (at any T),,,0,5407,7
+1108,no cluster within 1.5 m (at any T),,,0,4943,7
+1123,no cluster within 1.5 m (at any T),,,0,658,7

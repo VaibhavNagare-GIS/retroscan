@@ -1,0 +1,59 @@
+# Virtual environments and Python caches
+.venv/
+rsenv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets and local configuration
+.env
+.env.*
+kaggle.json
+*.pem
+*.key
+id_ed25519*
+credentials*.json
+client_secret*.json
+
+# Raw datasets, binary point clouds, caches (NEVER commit)
+*.ply
+*.las
+*.laz
+*.pcap
+*.dat
+*.npz
+*.npy
+*.bin
+*.pkl
+*.pkl.gz
+*.h5
+*.hdf5
+*.bag
+*.mcap
+*.zip
+*.tar
+*.gz
+*.7z
+
+# Scratch, run caches, and logs
+tiles*/
+logs/
+*.tmp
+*.part
+out_*/
+work/
+
+# Personal documents, receipts, emails
+Conference_*.pdf
+Gmail*.pdf
+*Receipt*.pdf
+*Payment*.pdf
+*handoff*.zip
+
+# OS / IDE noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/settings.json

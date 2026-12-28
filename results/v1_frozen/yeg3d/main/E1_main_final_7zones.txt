@@ -1,0 +1,119 @@
+E1 leave-one-zone-out on zones [3, 1, 7, 2, 5, 6, 4]
+buffer 40 m around the test zone's path removed from training; random forest 300 trees; operating points: best F1, best recall with precision >= 0.8
+
+cluster check (share of scored sign objects that have a sign cluster at T=60; this is NOT the plan's ceiling, which needs bright points: see yeg3d_ceiling.py):
+   zone 3: 42/46 = 91%
+   zone 1: 45/56 = 80%   <-- BELOW 85%
+   zone 7: 84/122 = 69%   <-- BELOW 85%
+   zone 2: 65/83 = 78%   <-- BELOW 85%
+   zone 5: 101/114 = 89%
+   zone 6: 216/273 = 79%   <-- BELOW 85%
+   zone 4: 159/206 = 77%   <-- BELOW 85%
+
+===== E1/E3 feature set 'full', seed 0  (118 s)  training rows removed by the buffer per test zone: {3: 158, 1: 0, 7: 0, 2: 0, 5: 0, 6: 147, 4: 0}
+-- full seed 0, operating point f1
+   zone 1  thr 0.40  accepted   47  hit  42/56  FP   5 (signboards ignored   5)  P 89.4% [77%-95%]  R 75.0% [62%-84%]  F1 81.6%
+   zone 2  thr 0.35  accepted   78  hit  65/83  FP  12 (signboards ignored  12)  P 84.4% [75%-91%]  R 78.3% [68%-86%]  F1 81.2%
+   zone 3  thr 0.40  accepted   45  hit  41/46  FP   4 (signboards ignored   4)  P 91.1% [79%-96%]  R 89.1% [77%-95%]  F1 90.1%
+   zone 4  thr 0.35  accepted  201  hit 178/206 FP  22 (signboards ignored  22)  P 89.0% [84%-93%]  R 86.4% [81%-90%]  F1 87.7%
+   zone 5  thr 0.30  accepted  116  hit 104/114 FP  12 (signboards ignored  12)  P 89.7% [83%-94%]  R 91.2% [85%-95%]  F1 90.4%
+   zone 6  thr 0.40  accepted  227  hit 214/273 FP  10 (signboards ignored  10)  P 95.5% [92%-98%]  R 78.4% [73%-83%]  F1 86.1%
+   zone 7  thr 0.35  accepted  121  hit  98/122 FP  22 (signboards ignored  22)  P 81.7% [74%-88%]  R 80.3% [72%-86%]  F1 81.0%
+   POOLED        accepted  835  hit 742/900 FP  87 (signboards ignored  87)  P 89.5% [87%-91%]  R 82.4% [80%-85%]  F1 85.8%
+-- full seed 0, operating point precision
+   zone 1  thr 0.20  accepted   61  hit  47/56  FP  14 (signboards ignored  14)  P 77.0% [65%-86%]  R 83.9% [72%-91%]  F1 80.3%
+   zone 2  thr 0.20  accepted   84  hit  65/83  FP  18 (signboards ignored  18)  P 78.3% [68%-86%]  R 78.3% [68%-86%]  F1 78.3%
+   zone 3  thr 0.20  accepted   55  hit  42/46  FP  13 (signboards ignored  13)  P 76.4% [64%-86%]  R 91.3% [80%-97%]  F1 83.2%
+   zone 4  thr 0.20  accepted  221  hit 184/206 FP  36 (signboards ignored  36)  P 83.6% [78%-88%]  R 89.3% [84%-93%]  F1 86.4%
+   zone 5  thr 0.20  accepted  121  hit 104/114 FP  17 (signboards ignored  17)  P 86.0% [79%-91%]  R 91.2% [85%-95%]  F1 88.5%
+   zone 6  thr 0.20  accepted  258  hit 232/273 FP  22 (signboards ignored  22)  P 91.3% [87%-94%]  R 85.0% [80%-89%]  F1 88.0%
+   zone 7  thr 0.20  accepted  142  hit 100/122 FP  41 (signboards ignored  41)  P 70.9% [63%-78%]  R 82.0% [74%-88%]  F1 76.0%
+   POOLED        accepted  942  hit 774/900 FP 161 (signboards ignored 161)  P 82.8% [80%-85%]  R 86.0% [84%-88%]  F1 84.4%
+
+===== E1/E3 feature set 'full', seed 1  (238 s)  training rows removed by the buffer per test zone: {3: 158, 1: 0, 7: 0, 2: 0, 5: 0, 6: 147, 4: 0}
+-- full seed 1, operating point f1
+   zone 1  thr 0.35  accepted   54  hit  43/56  FP  11 (signboards ignored  11)  P 79.6% [67%-88%]  R 76.8% [64%-86%]  F1 78.2%
+   zone 2  thr 0.40  accepted   78  hit  65/83  FP  12 (signboards ignored  12)  P 84.4% [75%-91%]  R 78.3% [68%-86%]  F1 81.2%
+   zone 3  thr 0.35  accepted   47  hit  41/46  FP   6 (signboards ignored   6)  P 87.2% [75%-94%]  R 89.1% [77%-95%]  F1 88.2%
+   zone 4  thr 0.35  accepted  201  hit 178/206 FP  22 (signboards ignored  22)  P 89.0% [84%-93%]  R 86.4% [81%-90%]  F1 87.7%
+   zone 5  thr 0.40  accepted  115  hit 104/114 FP  11 (signboards ignored  11)  P 90.4% [84%-95%]  R 91.2% [85%-95%]  F1 90.8%
+   zone 6  thr 0.35  accepted  231  hit 218/273 FP  10 (signboards ignored  10)  P 95.6% [92%-98%]  R 79.9% [75%-84%]  F1 87.0%
+   zone 7  thr 0.40  accepted  116  hit  98/122 FP  17 (signboards ignored  17)  P 85.2% [78%-91%]  R 80.3% [72%-86%]  F1 82.7%
+   POOLED        accepted  842  hit 747/900 FP  89 (signboards ignored  89)  P 89.4% [87%-91%]  R 83.0% [80%-85%]  F1 86.1%
+-- full seed 1, operating point precision
+   zone 1  thr 0.20  accepted   62  hit  48/56  FP  14 (signboards ignored  14)  P 77.4% [66%-86%]  R 85.7% [74%-93%]  F1 81.4%
+   zone 2  thr 0.20  accepted   82  hit  65/83  FP  16 (signboards ignored  16)  P 80.2% [70%-87%]  R 78.3% [68%-86%]  F1 79.3%
+   zone 3  thr 0.20  accepted   59  hit  42/46  FP  17 (signboards ignored  17)  P 71.2% [59%-81%]  R 91.3% [80%-97%]  F1 80.0%
+   zone 4  thr 0.20  accepted  217  hit 183/206 FP  33 (signboards ignored  33)  P 84.7% [79%-89%]  R 88.8% [84%-92%]  F1 86.7%
+   zone 5  thr 0.20  accepted  122  hit 104/114 FP  18 (signboards ignored  18)  P 85.2% [78%-90%]  R 91.2% [85%-95%]  F1 88.1%
+   zone 6  thr 0.20  accepted  258  hit 231/273 FP  23 (signboards ignored  23)  P 90.9% [87%-94%]  R 84.6% [80%-88%]  F1 87.7%
+   zone 7  thr 0.20  accepted  142  hit 100/122 FP  41 (signboards ignored  41)  P 70.9% [63%-78%]  R 82.0% [74%-88%]  F1 76.0%
+   POOLED        accepted  942  hit 773/900 FP 162 (signboards ignored 162)  P 82.7% [80%-85%]  R 85.9% [83%-88%]  F1 84.3%
+
+===== E1/E3 feature set 'full', seed 2  (359 s)  training rows removed by the buffer per test zone: {3: 158, 1: 0, 7: 0, 2: 0, 5: 0, 6: 147, 4: 0}
+-- full seed 2, operating point f1
+   zone 1  thr 0.40  accepted   49  hit  43/56  FP   6 (signboards ignored   6)  P 87.8% [76%-94%]  R 76.8% [64%-86%]  F1 81.9%
+   zone 2  thr 0.40  accepted   77  hit  65/83  FP  11 (signboards ignored  11)  P 85.5% [76%-92%]  R 78.3% [68%-86%]  F1 81.8%
+   zone 3  thr 0.40  accepted   45  hit  41/46  FP   4 (signboards ignored   4)  P 91.1% [79%-96%]  R 89.1% [77%-95%]  F1 90.1%
+   zone 4  thr 0.35  accepted  201  hit 178/206 FP  22 (signboards ignored  22)  P 89.0% [84%-93%]  R 86.4% [81%-90%]  F1 87.7%
+   zone 5  thr 0.35  accepted  115  hit 104/114 FP  11 (signboards ignored  11)  P 90.4% [84%-95%]  R 91.2% [85%-95%]  F1 90.8%
+   zone 6  thr 0.40  accepted  229  hit 216/273 FP  10 (signboards ignored  10)  P 95.6% [92%-98%]  R 79.1% [74%-84%]  F1 86.6%
+   zone 7  thr 0.35  accepted  119  hit  98/122 FP  20 (signboards ignored  20)  P 83.1% [75%-89%]  R 80.3% [72%-86%]  F1 81.7%
+   POOLED        accepted  835  hit 745/900 FP  84 (signboards ignored  84)  P 89.9% [88%-92%]  R 82.8% [80%-85%]  F1 86.2%
+-- full seed 2, operating point precision
+   zone 1  thr 0.20  accepted   63  hit  49/56  FP  14 (signboards ignored  14)  P 77.8% [66%-86%]  R 87.5% [76%-94%]  F1 82.4%
+   zone 2  thr 0.20  accepted   83  hit  65/83  FP  17 (signboards ignored  17)  P 79.3% [69%-87%]  R 78.3% [68%-86%]  F1 78.8%
+   zone 3  thr 0.20  accepted   58  hit  42/46  FP  16 (signboards ignored  16)  P 72.4% [60%-82%]  R 91.3% [80%-97%]  F1 80.8%
+   zone 4  thr 0.20  accepted  220  hit 184/206 FP  35 (signboards ignored  35)  P 84.0% [79%-88%]  R 89.3% [84%-93%]  F1 86.6%
+   zone 5  thr 0.20  accepted  121  hit 104/114 FP  17 (signboards ignored  17)  P 86.0% [79%-91%]  R 91.2% [85%-95%]  F1 88.5%
+   zone 6  thr 0.20  accepted  253  hit 231/273 FP  18 (signboards ignored  18)  P 92.8% [89%-95%]  R 84.6% [80%-88%]  F1 88.5%
+   zone 7  thr 0.20  accepted  141  hit 100/122 FP  40 (signboards ignored  40)  P 71.4% [63%-78%]  R 82.0% [74%-88%]  F1 76.3%
+   POOLED        accepted  939  hit 775/900 FP 157 (signboards ignored 157)  P 83.2% [81%-85%]  R 86.1% [84%-88%]  F1 84.6%
+
+===== E1/E3 feature set 'base+context', seed 0  (459 s)  training rows removed by the buffer per test zone: {3: 158, 1: 0, 7: 0, 2: 0, 5: 0, 6: 147, 4: 0}
+-- base+context seed 0, operating point f1
+   zone 1  thr 0.35  accepted   57  hit  43/56  FP  14 (signboards ignored  14)  P 75.4% [63%-85%]  R 76.8% [64%-86%]  F1 76.1%
+   zone 2  thr 0.40  accepted   79  hit  65/83  FP  13 (signboards ignored  13)  P 83.3% [74%-90%]  R 78.3% [68%-86%]  F1 80.7%
+   zone 3  thr 0.40  accepted   46  hit  42/46  FP   4 (signboards ignored   4)  P 91.3% [80%-97%]  R 91.3% [80%-97%]  F1 91.3%
+   zone 4  thr 0.35  accepted  205  hit 180/206 FP  24 (signboards ignored  24)  P 88.2% [83%-92%]  R 87.4% [82%-91%]  F1 87.8%
+   zone 5  thr 0.35  accepted  112  hit 100/114 FP  12 (signboards ignored  12)  P 89.3% [82%-94%]  R 87.7% [80%-93%]  F1 88.5%
+   zone 6  thr 0.55  accepted  131  hit 128/273 FP   3 (signboards ignored   3)  P 97.7% [93%-99%]  R 46.9% [41%-53%]  F1 63.4%
+   zone 7  thr 0.40  accepted  111  hit  97/122 FP  13 (signboards ignored  13)  P 88.2% [81%-93%]  R 79.5% [71%-86%]  F1 83.6%
+   POOLED        accepted  741  hit 655/900 FP  83 (signboards ignored  83)  P 88.8% [86%-91%]  R 72.8% [70%-76%]  F1 80.0%
+-- base+context seed 0, operating point precision
+   zone 1  thr 0.20  accepted   69  hit  49/56  FP  20 (signboards ignored  20)  P 71.0% [59%-80%]  R 87.5% [76%-94%]  F1 78.4%
+   zone 2  thr 0.25  accepted   82  hit  65/83  FP  16 (signboards ignored  16)  P 80.2% [70%-87%]  R 78.3% [68%-86%]  F1 79.3%
+   zone 3  thr 0.20  accepted   56  hit  42/46  FP  14 (signboards ignored  14)  P 75.0% [62%-84%]  R 91.3% [80%-97%]  F1 82.4%
+   zone 4  thr 0.20  accepted  231  hit 181/206 FP  49 (signboards ignored  49)  P 78.7% [73%-83%]  R 87.9% [83%-92%]  F1 83.0%
+   zone 5  thr 0.20  accepted  120  hit 103/114 FP  17 (signboards ignored  17)  P 85.8% [78%-91%]  R 90.4% [84%-95%]  F1 88.0%
+   zone 6  thr 0.20  accepted  265  hit 233/273 FP  28 (signboards ignored  28)  P 89.3% [85%-92%]  R 85.3% [81%-89%]  F1 87.3%
+   zone 7  thr 0.20  accepted  145  hit 101/122 FP  43 (signboards ignored  43)  P 70.1% [62%-77%]  R 82.8% [75%-88%]  F1 75.9%
+   POOLED        accepted  968  hit 774/900 FP 187 (signboards ignored 187)  P 80.5% [78%-83%]  R 86.0% [84%-88%]  F1 83.2%
+
+===== E1/E3 feature set 'base', seed 0  (551 s)  training rows removed by the buffer per test zone: {3: 158, 1: 0, 7: 0, 2: 0, 5: 0, 6: 147, 4: 0}
+-- base seed 0, operating point f1
+   zone 1  thr 0.40  accepted   55  hit  42/56  FP  13 (signboards ignored  13)  P 76.4% [64%-86%]  R 75.0% [62%-84%]  F1 75.7%
+   zone 2  thr 0.35  accepted   79  hit  64/83  FP  14 (signboards ignored  14)  P 82.1% [72%-89%]  R 77.1% [67%-85%]  F1 79.5%
+   zone 3  thr 0.35  accepted   62  hit  42/46  FP  20 (signboards ignored  20)  P 67.7% [55%-78%]  R 91.3% [80%-97%]  F1 77.8%
+   zone 4  thr 0.40  accepted  204  hit 175/206 FP  28 (signboards ignored  28)  P 86.2% [81%-90%]  R 85.0% [79%-89%]  F1 85.6%
+   zone 5  thr 0.35  accepted  115  hit 100/114 FP  15 (signboards ignored  15)  P 87.0% [80%-92%]  R 87.7% [80%-93%]  F1 87.3%
+   zone 6  thr 0.60  accepted  114  hit 110/273 FP   4 (signboards ignored   4)  P 96.5% [91%-99%]  R 40.3% [35%-46%]  F1 56.8%
+   zone 7  thr 0.40  accepted  125  hit  98/122 FP  26 (signboards ignored  26)  P 79.0% [71%-85%]  R 80.3% [72%-86%]  F1 79.7%
+   POOLED        accepted  754  hit 631/900 FP 120 (signboards ignored 120)  P 84.0% [81%-86%]  R 70.1% [67%-73%]  F1 76.4%
+-- base seed 0, operating point precision
+   zone 1  thr 0.30  accepted   64  hit  48/56  FP  16 (signboards ignored  16)  P 75.0% [63%-84%]  R 85.7% [74%-93%]  F1 80.0%
+   zone 2  thr 0.30  accepted   83  hit  64/83  FP  18 (signboards ignored  18)  P 78.0% [68%-86%]  R 77.1% [67%-85%]  F1 77.6%
+   zone 3  thr 0.25  accepted   66  hit  42/46  FP  24 (signboards ignored  24)  P 63.6% [52%-74%]  R 91.3% [80%-97%]  F1 75.0%
+   zone 4  thr 0.25  accepted  224  hit 178/206 FP  45 (signboards ignored  45)  P 79.8% [74%-85%]  R 86.4% [81%-90%]  F1 83.0%
+   zone 5  thr 0.30  accepted  118  hit 101/114 FP  17 (signboards ignored  17)  P 85.6% [78%-91%]  R 88.6% [81%-93%]  F1 87.1%
+   zone 6  thr 0.35  accepted  245  hit 227/273 FP  17 (signboards ignored  17)  P 93.0% [89%-96%]  R 83.2% [78%-87%]  F1 87.8%
+   zone 7  thr 0.30  accepted  134  hit  98/122 FP  35 (signboards ignored  35)  P 73.7% [66%-80%]  R 80.3% [72%-86%]  F1 76.9%
+   POOLED        accepted  934  hit 758/900 FP 172 (signboards ignored 172)  P 81.5% [79%-84%]  R 84.2% [82%-86%]  F1 82.8%
+
+===== bootstrap (full set, seed 0)
+   f1: bootstrap over 246 segments (10000 resamples, 95%): P 87.1% to 91.8%  R 79.5% to 85.3%  F1 83.6% to 88.0%
+   precision: bootstrap over 248 segments (10000 resamples, 95%): P 79.7% to 85.9%  R 83.3% to 88.6%  F1 82.0% to 86.7%
+
+===== secondary geometry-based match (full set, seed 0; class labels and the 50% purity rule not used)
+   f1: accepted 835  signs found 773/900 (85.9%)  false 61 (92.7% of detections are within 1.5 m of a sign)  of the false ones, 4 lie within 3.0 m of a sign
+   precision: accepted 942  signs found 808/900 (89.8%)  false 125 (86.7% of detections are within 1.5 m of a sign)  of the false ones, 14 lie within 3.0 m of a sign

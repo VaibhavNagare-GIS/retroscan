@@ -1,0 +1,23 @@
+zone 1: 2 sign objects without a sign cluster
+zone 2: 17 sign objects without a sign cluster
+zone 3: 3 sign objects without a sign cluster
+zone 4: 19 sign objects without a sign cluster
+zone 5: 9 sign objects without a sign cluster
+zone 6: 16 sign objects without a sign cluster
+zone 7: 13 sign objects without a sign cluster
+
+all zones: 79 sign objects have no sign cluster at any T. What is there:
+what
+no cluster within 1.5 m (at any T)                           45
+bright non-sign points dominate the cluster                  24
+another sign object owns the cluster (merged signs)           7
+cluster is mostly this sign but under the 50% purity rule     3
+
+class of the biggest nearby cluster (for the non-empty cases):
+cls
+Pole              21
+Sign               9
+Signal             3
+HighVegetation     1
+
+median size: sign 1656 points, biggest nearby cluster 1282 points

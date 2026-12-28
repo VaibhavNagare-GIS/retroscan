@@ -1,0 +1,17 @@
+Rule baseline, leave-one-zone-out on zones [1, 2, 3, 4, 5, 6, 7], rules tuned on training zones only (buffer 40 m)
+zone 1  rules {'nmin': 80, 'e1max': 2.0, 'e2min': 0.3, 'thick': 0.3, 'hlow': 1.0, 'mean': 80, 'T': 101}
+   accepted   46  hit  27/56  FP  19 (signboards ignored  19)  P 58.7% [44%-72%]  R 48.2% [36%-61%]  F1 52.9%
+zone 2  rules {'nmin': 80, 'e1max': 2.0, 'e2min': 0.2, 'thick': 0.3, 'hlow': 1.0, 'mean': 80, 'T': 101}
+   accepted   51  hit  37/83  FP  14 (signboards ignored  14)  P 72.5% [59%-83%]  R 44.6% [34%-55%]  F1 55.2%
+zone 3  rules {'nmin': 80, 'e1max': 2.0, 'e2min': 0.3, 'thick': 0.3, 'hlow': 1.0, 'mean': 80, 'T': 101}
+   accepted   57  hit  35/46  FP  22 (signboards ignored  22)  P 61.4% [48%-73%]  R 76.1% [62%-86%]  F1 68.0%
+zone 4  rules {'nmin': 80, 'e1max': 2.0, 'e2min': 0.3, 'thick': 0.3, 'hlow': 1.0, 'mean': 80, 'T': 101}
+   accepted  138  hit 124/206 FP  14 (signboards ignored  14)  P 89.9% [84%-94%]  R 60.2% [53%-67%]  F1 72.1%
+zone 5  rules {'nmin': 80, 'e1max': 2.0, 'e2min': 0.3, 'thick': 0.3, 'hlow': 1.0, 'mean': 80, 'T': 101}
+   accepted   91  hit  79/114 FP  12 (signboards ignored  12)  P 86.8% [78%-92%]  R 69.3% [60%-77%]  F1 77.1%
+zone 6  rules {'nmin': 80, 'e1max': 2.0, 'e2min': 0.2, 'thick': 0.3, 'hlow': 1.0, 'mean': 80, 'T': 101}
+   accepted  245  hit 184/273 FP  61 (signboards ignored  61)  P 75.1% [69%-80%]  R 67.4% [62%-73%]  F1 71.0%
+zone 7  rules {'nmin': 80, 'e1max': 2.0, 'e2min': 0.3, 'thick': 0.3, 'hlow': 1.0, 'mean': 80, 'T': 101}
+   accepted  110  hit  71/122 FP  38 (signboards ignored  38)  P 65.1% [56%-73%]  R 58.2% [49%-67%]  F1 61.5%
+
+POOLED  accepted  738  hit 557/900 FP 180 (signboards ignored 180)  P 75.6% [72%-79%]  R 61.9% [59%-65%]  F1 68.1%

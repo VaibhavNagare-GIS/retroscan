@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use RetroScan in your research, please cite it using the metadata below."
+title: "RetroScan: Road Sign Detection and Relative Brightness Reporting from Mobile LiDAR Point Clouds Using Random Forest"
+version: 1.0.0
+date-released: 2026-12-28
+license: Apache-2.0
+type: software
+authors:
+  - family-names: "Nagare"
+    given-names: "Vaibhav S."
+    affiliation: "Bharati Vidyapeeth Institute of Environment Education and Research, Pune, India"
+    email: "vaibhavnagare20@gmail.com"
+  - family-names: "R."
+    given-names: "Aravinth"
+    name-prefix: "Dr."
+    affiliation: "Bharati Vidyapeeth Institute of Environment Education and Research, Pune, India"
+repository-code: "https://github.com/VaibhavNagare-GIS/retroscan"
+url: "https://vaibhavnagare-gis.github.io/retroscan"
+keywords:
+  - LiDAR
+  - traffic sign detection
+  - mobile mapping
+  - point clouds
+  - random forest
+  - relative brightness

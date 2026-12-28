@@ -1,0 +1,48 @@
+
+===== Lille2 =====
+matched sign ids [302020600, 302020700], road id 202020000
+    class  n_points  n_objects
+202020000  11816213          1
+203000000   7933659          8
+202030000   4096573          8
+303040204    853749         47
+304020000    565968         23
+202060000    512429         22
+points with range >= 20 m: 0.0004%
+global ground z at p2.0: 21.00 m. Road z relief across 50 m cells: 6.37 m (std 2.53). Median sensor height over road: 2.70 m (paper says 2.71)
+class 302020600: 69887 pts. refl median 40, p90 255, >=101 40.8%, ==255 12.0%, >60 46.5%
+   pass height (global ground) 84.7%, +refl>60 41.0% | pass height (sensor-based) 97.6%, +refl>60 46.5%
+class 302020700: 43140 pts. refl median 30, p90 84, >=101 2.2%, ==255 0.0%, >60 26.2%
+   pass height (global ground) 96.6%, +refl>60 25.8% | pass height (sensor-based) 93.7%, +refl>60 24.5%
+
+===== Paris =====
+matched sign ids [302020600, 302020700], road id 202020000
+    class  n_points  n_objects
+202020000  19684250          1
+203000000   9430848          5
+304020000   4754713        101
+202030000   4006461          5
+302030300   1677161          4
+304000000   1610413         36
+points with range >= 20 m: 0.0015%
+global ground z at p2.0: 40.05 m. Road z relief across 50 m cells: 5.56 m (std 2.07). Median sensor height over road: 2.68 m (paper says 2.71)
+class 302020600: 30751 pts. refl median 9, p90 110, >=101 12.9%, ==255 0.0%, >60 20.2%
+   pass height (global ground) 36.5%, +refl>60 7.4% | pass height (sensor-based) 96.8%, +refl>60 20.2%
+class 302020700: 13407 pts. refl median 8, p90 50, >=101 0.2%, ==255 0.0%, >60 7.6%
+   pass height (global ground) 84.6%, +refl>60 6.4% | pass height (sensor-based) 88.9%, +refl>60 7.0%
+
+===== Lille1 =====
+matched sign ids [302020600, 302020700], road id 202020000
+    class  n_points  n_objects
+202020000  34802473          1
+203000000  18023091         34
+202030000   8565508         18
+304020000   2311915         72
+303040204   2265742        182
+304000000   1232700        149
+points with range >= 20 m: 0.0009%
+global ground z at p2.0: 29.05 m. Road z relief across 50 m cells: 17.94 m (std 5.56). Median sensor height over road: 2.71 m (paper says 2.71)
+class 302020600: 113626 pts. refl median 49, p90 215, >=101 42.2%, ==255 1.6%, >60 48.0%
+   pass height (global ground) 9.0%, +refl>60 2.5% | pass height (sensor-based) 96.3%, +refl>60 48.0%
+class 302020700: 68341 pts. refl median 42, p90 100, >=101 4.9%, ==255 0.0%, >60 41.4%
+   pass height (global ground) 6.7%, +refl>60 0.2% | pass height (sensor-based) 88.2%, +refl>60 36.9%

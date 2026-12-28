@@ -1,0 +1,19 @@
+RetroScan
+Copyright 2026 Vaibhav S. Nagare and Dr. Aravinth R.
+Bharati Vidyapeeth Institute of Environment Education and Research (BVIEER),
+Bharati Vidyapeeth (Deemed to be) University, Pune, India.
+
+Code in this repository is licensed under the Apache License, Version 2.0.
+Documentation, tables, and figures created by the authors are licensed under CC BY 4.0.
+
+Third-Party Dataset Attributions (no dataset point clouds are redistributed here):
+1. Paris-Lille-3D: Roynard, X., Deschaud, J.-E., and Goulette, F. (2018).
+   International Journal of Robotics Research, 37(6), 545-557.
+   Source: https://npm3d.fr/paris-lille-3d (License: CC BY-NC-ND 3.0).
+2. YEG3D: Sakr, A. M., Birhane, F., Mahmoud, E. K., and El-Basyouny, K. (2026).
+   Scientific Data. doi: 10.1038/s41597-026-07830-y.
+   Dataset: Zenodo doi: 10.5281/zenodo.20561546 (License: CC BY 4.0).
+3. Paris-CARLA-3D: Deschaud, J.-E., Duque, D., Richa, J. P., Velasco-Forero, S.,
+   Marcotegui, B., and Goulette, F. (2021). Remote Sensing, 13(22), 4713.
+   doi: 10.3390/rs13224713. Source: https://npm3d.fr/paris-carla-3d
+   (License: CC BY-NC-ND 3.0).

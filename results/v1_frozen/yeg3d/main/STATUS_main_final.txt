@@ -1,0 +1,10 @@
+finished 2026-12-12 10:51:47, 1353 s
+zone 3: done in 36 s
+zone 1: done in 22 s
+zone 7: done in 75 s
+zone 2: done in 119 s
+zone 5: done in 142 s
+zone 6: done in 176 s
+zone 4: done in 229 s
+model (E1/E3): done, see results\E1_summary.txt
+ALL OK
