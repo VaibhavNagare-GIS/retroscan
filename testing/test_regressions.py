@@ -168,11 +168,25 @@ def test_repo_security_hygiene():
     r = subprocess.run(["git", "-C", str(REPO), "ls-files"], capture_output=True, text=True, check=True)
     files = [x.strip() for x in r.stdout.splitlines() if x.strip()]
     bad_ext = {".ply", ".las", ".laz", ".pcap", ".dat", ".npz", ".npy", ".bin", ".pkl"}
+    nd_csvs = {
+        "audit_cases_old_step5_blank.csv",
+        "objects.csv",
+        "step3_accepted.csv",
+        "step5_accepted.csv",
+        "step5_missed.csv",
+        "step6_accepted.csv",
+        "step6_missed.csv",
+        "step7_detections.csv",
+    }
     for f in files:
         p = Path(f)
         assert p.suffix.lower() not in bad_ext, f"Forbidden dataset/cache extension tracked: {f}"
         assert p.name.lower() not in {"kaggle.json", ".env"} and not p.name.lower().startswith("conference_"), f"Forbidden file tracked: {f}"
         assert not p.name.lower().startswith("gmail"), f"Personal email PDF tracked: {f}"
+        if "paris_lille" in p.as_posix().lower():
+            assert p.name.lower() not in nd_csvs, f"CC BY-NC-ND per-object CSV tracked: {f}"
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    assert "Abstract ID 42" not in readme, "README.md must remain independent of conference/abstract submissions"
 
 
 def test_colab_v2_without_raw_dir():

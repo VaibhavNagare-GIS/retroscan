@@ -20,8 +20,8 @@ Format: Semantic Versioning, ISO date/time (IST), rationale, and rollback notes.
   - Note: Recall is limited by the known firmware intensity shift between drives (`Soufflot0/1/4/5` dim vs `Soufflot2/3` bright); LUT comparison (`--ref-hist`) is queued for Colab Pro.
 
 ### Rollback / Forward-Fix Path
-- Frozen v1 baseline remains intact at `v1.0.0-aivb2027-frozen` and `results/v1_frozen/`.
-- Rollback: `git checkout fix/audit-bugs` or `git checkout v1.0.0-aivb2027-frozen`.
+- Frozen v1 baseline remains intact at `v1.0.0-frozen` and `results/v1_frozen/`.
+- Rollback: `git checkout fix/audit-bugs` or `git checkout v1.0.0-frozen`.
 
 ## [1.1.0] - 2026-12-28 (Branch `fix/audit-bugs`)
 ### Fixed
