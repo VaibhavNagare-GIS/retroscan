@@ -3,6 +3,19 @@
 All notable changes to RetroScan are documented in this file.
 Format: Semantic Versioning, ISO date/time (IST), rationale, and rollback notes.
 
+## [1.1.0] - 2026-12-28 (Branch `fix/audit-bugs`)
+### Fixed
+- **Intensity LUT tail crush & dead `sat` feature** (`yeg3d_calibrate.py`, `retroscan_step3.py`, `yeg3d_featurize.py`): Added `match_tail_preserve()` (`--lut-mode tail_preserve`, keeps `lut[255] == 255`) and optional `--preserve-raw-stats` sidecar to compute `raw_sat`, `raw_refl_mean`, and `raw_refl_p90` before LUT mapping. Default remains `v1_frozen` for exact v1 reproducibility.
+- **Inner-loop 40 m leakage buffer** (`yeg3d_model.py`): Added `--inner-buffer` so inner OOF threshold selection also drops overlapping Z3/Z6 rows within 40 m. Default remains `False` for v1 parity.
+- **Duplicate TP transparency & extent-aware NMS** (`retroscan_step5.py`, `yeg3d_model.py`): Added `extent_aware=False` parameter (`--extent-nms`) using `min(2.0, max(rad, 0.5 * (e1_i + e1_j)))`, and explicit `dup_tp` reporting in `E1_summary.txt`.
+- **Duplicate dict key** (`yeg3d_missed.py`): Removed duplicate `0: "Unlabelled"` entry so `0: "BikeLane"` is preserved.
+- **Full-segment bootstrap & metadata headers** (`yeg3d_model.py`): Added `--all-segments` to retain clean zero-sign segments from `segments.csv`, and stamped timestamp, `--tag`, flags, and git short SHA in `E1_summary.txt`.
+- **Windows IO safety, empty guards, overflow-proof keys** (`yeg3d_ground.py`, `yeg3d_convert.py`, `yeg3d_ceiling.py`, `yeg3d_featurize.py`, `retroscan_audit.py`, `retroscan_step2/3/5/6/7.py`, `retroscan_apply.py`): Wrapped bare `np.load`/`open` calls in `with` and tile handles in `try...finally`, guarded empty context clouds/zones, and replaced 64-bit bit-packed keys with overflow-proof `(N, 3)` / `(N, 4)` `int64` keys via shared `lookup_ground()`.
+
+### Rollback / Forward-Fix Path
+- All behavioral fixes default to frozen v1 behavior.
+- Rollback: `git checkout v1.0.0-frozen` restores exact baseline code.
+
 ## [1.0.0] - 2026-12-28 (Frozen v1 Baseline, tag `v1.0.0-frozen`)
 ### Summary
 - Frozen CPU-only Random Forest pipeline (`RetroScan: Road Sign Detection and Relative Brightness Reporting from Mobile LiDAR Point Clouds Using Random Forest`).

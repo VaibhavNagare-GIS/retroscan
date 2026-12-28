@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np, pandas as pd
 from scipy.spatial import cKDTree
 import yeg3d_io as IO
-from yeg3d_ground import skey
+from yeg3d_ground import lookup_ground
 import retroscan_audit as A, retroscan_step2 as S2, retroscan_step3 as S3, retroscan_step5 as S5, retroscan_step6 as S6
 from retroscan_apply import DT
 
@@ -34,48 +34,64 @@ def get_hc(work, override=None):
     return hc
 
 
-def bucket(zd, bd, keys, h, lut, hc, TS, Mg, chunk=4_000_000):
+def bucket(zd, bd, keys, h, lut, hc, TS, Mg, chunk=4_000_000, save_raw=False):
     """One pass over points.dat: intensity map, scanner position fix, write each point to every tile that needs it (its own and the neighbours within Mg)."""
     mm = np.memmap(zd / "points.dat", DT, "r")
-    fh = {}
-    for i in range(0, len(mm), chunk):
-        c = np.array(mm[i:i + chunk])
-        k = skey(c["x_origin"], c["y_origin"], c["z_origin"])
-        pos = np.minimum(np.searchsorted(keys, k), len(keys) - 1)
-        if not (keys[pos] == k).all():
-            sys.exit("a point's scanner position is not in the ground table (points.dat and ground_zone*.npz do not belong together)")
-        c["z_origin"] = (c["z_origin"].astype("f8") - (h[pos] - hc)).astype("f4")
-        c["reflectance"] = lut[np.clip(np.rint(c["reflectance"]), 0, 255).astype(int)]
-        x, y = c["x"].astype("f8"), c["y"].astype("f8")
-        il, ih, jl, jh = (np.floor(v).astype(np.int64) for v in ((x - Mg) / TS, (x + Mg) / TS, (y - Mg) / TS, (y + Mg) / TS))
-        E = lambda i_, j_: (i_ + 1000) * 100000 + (j_ + 1000)
-        for q in np.unique(np.concatenate([E(il, jl), E(ih, jl), E(il, jh), E(ih, jh)])):
-            ti, tj = int(q // 100000 - 1000), int(q % 100000 - 1000)
-            m = (il <= ti) & (ti <= ih) & (jl <= tj) & (tj <= jh)
-            if m.any():
-                if (ti, tj) not in fh:
-                    fh[(ti, tj)] = open(bd / f"t{ti}_{tj}.dat", "ab")
-                c[m].tofile(fh[(ti, tj)])
-        print(f"  bucket {min(i + chunk, len(mm)):,}/{len(mm):,}", flush=True)
-    for f in fh.values():
-        f.close()
-    del mm
+    fh, rfh = {}, {}
+    try:
+        for i in range(0, len(mm), chunk):
+            c = np.array(mm[i:i + chunk])
+            hloc, found = lookup_ground(keys, h, c["x_origin"], c["y_origin"], c["z_origin"])
+            if not found.all():
+                sys.exit("a point's scanner position is not in the ground table (points.dat and ground_zone*.npz do not belong together)")
+            raw_r = c["reflectance"].astype("f4").copy() if save_raw else None
+            c["z_origin"] = (c["z_origin"].astype("f8") - (hloc - hc)).astype("f4")
+            c["reflectance"] = lut[np.clip(np.rint(c["reflectance"]), 0, 255).astype(int)]
+            x, y = c["x"].astype("f8"), c["y"].astype("f8")
+            il, ih, jl, jh = (np.floor(v).astype(np.int64) for v in ((x - Mg) / TS, (x + Mg) / TS, (y - Mg) / TS, (y + Mg) / TS))
+            E = lambda i_, j_: (i_ + 1000) * 100000 + (j_ + 1000)
+            for q in np.unique(np.concatenate([E(il, jl), E(ih, jl), E(il, jh), E(ih, jh)])):
+                ti, tj = int(q // 100000 - 1000), int(q % 100000 - 1000)
+                m = (il <= ti) & (ti <= ih) & (jl <= tj) & (tj <= jh)
+                if m.any():
+                    if (ti, tj) not in fh:
+                        fh[(ti, tj)] = open(bd / f"t{ti}_{tj}.dat", "ab")
+                        if save_raw:
+                            rfh[(ti, tj)] = open(bd / f"t{ti}_{tj}.raw.dat", "ab")
+                    c[m].tofile(fh[(ti, tj)])
+                    if save_raw:
+                        raw_r[m].tofile(rfh[(ti, tj)])
+            print(f"  bucket {min(i + chunk, len(mm)):,}/{len(mm):,}", flush=True)
+    finally:
+        for f in fh.values():
+            f.close()
+        for f in rfh.values():
+            f.close()
+        del mm
 
 
-def feat_block(v, a):
-    """Same chain as retroscan_apply.featurize, but returns the voxel brightness values instead of normalising here."""
+def feat_block(v, a, raw_refl=None):
+    """Same chain as retroscan_apply.featurize, returning voxel brightness values. Optional raw_refl keeps pre-LUT intensity stats."""
     S2.SENSOR_H = S3.SENSOR_H = S5.SENSOR_H = A.SENSOR_H = a.sensor_h
     with contextlib.redirect_stdout(io.StringIO()):
         try:
-            C = S2.candidates(v, min(a.ts), a.chunk)
+            hs = v["z"] - (v["z_origin"] - S2.SENSOR_H)
+            tmin = min(a.ts)
+            cand_m = (hs >= S2.HMIN) & (hs <= S2.HMAX) & (v["reflectance"] >= tmin)
+            if not cand_m.any():
+                return pd.DataFrame(), None
+            C = S2.candidates(v, tmin, a.chunk)
+            cand_raw = np.asarray(raw_refl, dtype="f4")[cand_m] if raw_refl is not None else None
         except ValueError:
             return pd.DataFrame(), None
         cloud = S5.build_ctx(v, a.vox, a.chunk)
+        if cloud is None:
+            return pd.DataFrame(), None
         parts = []
         for T in a.ts:
             if (C["reflectance"] >= T).sum() < 3:
                 continue
-            cl = S3.cluster(C, T, a.vox, a.eps, 10)
+            cl = S3.cluster(C, T, a.vox, a.eps, 10, raw_refl=cand_raw)
             if cl.empty:
                 continue
             cl = cl.merge(S5.ctx_features(cl, cloud, T), on="cid", how="left")
@@ -91,8 +107,9 @@ def run(a):
         return
     meta = IO.jload(zd / "meta.json")
     lut = np.arange(256, dtype="f4") if a.lut == "identity" else np.array(IO.jload(w / "calib" / "lut.json")["zones"][str(a.zone)], "f4")
-    g = np.load(w / "calib" / f"ground_zone{a.zone}.npz")
-    keys, h = g["keys"], g["h"]
+    with np.load(w / "calib" / f"ground_zone{a.zone}.npz") as g:
+        keys, h = g["keys"], g["h"]
+    save_raw = getattr(a, "preserve_raw_stats", False)
     if a.ground == "constant":
         h = np.full_like(h, np.median(h))                      # side experiment: one scanner height per zone, no local ground correction
     hc = get_hc(w, a.hc)
@@ -108,9 +125,9 @@ def run(a):
         for f in bd.glob("*"):
             f.unlink()
         print(f"zone {a.zone}: Hc {hc:.2f} m, tiles of {TS:.0f} m with {Mg:.0f} m overlap", flush=True)
-        bucket(zd, bd, keys, h, lut, hc, TS, Mg)
-        (bd / "bucket.done").write_text("ok")
-    files = sorted(bd.glob("t*.dat"))
+        bucket(zd, bd, keys, h, lut, hc, TS, Mg, save_raw=save_raw)
+        (bd / "bucket.done").write_text("ok", encoding="utf-8")
+    files = sorted(p for p in bd.glob("t*.dat") if not p.name.endswith(".raw.dat"))
     hist, out = np.zeros(len(BINS) - 1), []
     for n, p in enumerate(files):
         ti, tj = (int(t) for t in p.stem[1:].split("_"))
@@ -120,7 +137,9 @@ def run(a):
             hist += np.load(fh_)
         else:
             v = np.fromfile(p, DT)
-            df, cloud = feat_block(v, a)
+            raw_p = bd / f"{p.stem}.raw.dat"
+            raw_r = np.fromfile(raw_p, "f4") if (save_raw and raw_p.exists()) else None
+            df, cloud = feat_block(v, a, raw_refl=raw_r)
             hh = np.zeros(len(BINS) - 1)
             if cloud is not None:
                 core = (np.floor(cloud["x"] / TS) == ti) & (np.floor(cloud["y"] / TS) == tj)      # each voxel counted once, in its own tile
@@ -132,7 +151,18 @@ def run(a):
             hist += hh
         out.append(df)
         print(f"  tile {n + 1}/{len(files)}: {len(df)} clusters, {time.time() - t0:.0f} s", flush=True)
-    df = pd.concat([x for x in out if len(x)], ignore_index=True)
+    nonempty = [x for x in out if len(x)]
+    if not nonempty or hist.sum() == 0:
+        sg = pd.read_csv(zd / "signs.csv")
+        pd.DataFrame().to_csv(zd / f"features{a.tag}.csv", index=False)
+        IO.jdump(dict(zone=a.zone, clusters=0, sign_objects_scored=len(sg), scene_p90=None, hc=hc, ts=a.ts, vox=a.vox, eps=a.eps, tile=TS, margin=Mg,
+                      seconds=round(time.time() - t0), clusters_that_are_signs=0, sign_objects_with_a_cluster=0,
+                      gate_dropped_clusters=0, gate_dropped_sign_clusters=0, gate_dropped_sign_objects=0, gate_dropped_sign_objects_never_kept=0),
+                 zd / f"features_meta{a.tag}.json", indent=1)
+        shutil.rmtree(bd)
+        print(f"zone {a.zone} done: 0 clusters")
+        return
+    df = pd.concat(nonempty, ignore_index=True)
     cdf = np.cumsum(hist) / hist.sum()
     sc = float(BINS[min(np.searchsorted(cdf, 0.9), len(BINS) - 2)] + 0.05)       # zone-wide 90th percentile of band voxel brightness
     df["rel_mean"], df["rel_p90"], df["scene_p90"] = df.refl_mean / sc, df.refl_p90 / sc, sc
@@ -192,6 +222,7 @@ if __name__ == "__main__":
     p.add_argument("--tile", type=float, default=150.0); p.add_argument("--margin", type=float, default=25.0)
     p.add_argument("--ts", type=int, nargs="+", default=[60, 80, 101]); p.add_argument("--vox", type=float, default=0.1); p.add_argument("--eps", type=float, default=0.3)
     p.add_argument("--chunk", type=int, default=3_000_000)
+    p.add_argument("--preserve-raw-stats", dest="preserve_raw_stats", action="store_true", help="compute raw_sat, raw_refl_mean, raw_refl_p90 before LUT mapping")
     a = p.parse_args()
     a.root = str(IO.find_root(a.root))
     run(a)

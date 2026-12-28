@@ -5,7 +5,7 @@ and from the threshold choice (matters for zones 3 and 6, which touch). Scoring 
 Random forest seeds 0, 1, 2 for the full feature set; the two smaller feature sets use seed 0.
   python yeg3d_model.py --root D:\\retroscan\\YEG3D --work D:\\retroscan\\yeg3d_work
   python yeg3d_model.py --selftest"""
-import argparse, sys, tempfile, time
+import argparse, subprocess, sys, tempfile, time
 from pathlib import Path
 import numpy as np, pandas as pd
 from scipy.spatial import cKDTree
@@ -21,8 +21,17 @@ def load_zone(work, root, z, tag=""):
                 off=IO.jload(zd / "meta.json")["offset"], tr=IO.read_traj(IO.traj_path(root, z)))
 
 
-def loso(Z, cols, seed):
-    """Returns {test zone: dict(p=probabilities, thr=(f1 threshold, precision threshold), removed=training rows removed by the buffer)}."""
+def git_short_sha():
+    try:
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=Path(__file__).resolve().parent, capture_output=True, text=True, timeout=5)
+        return r.stdout.strip() if r.returncode == 0 else "unknown"
+    except Exception:
+        return "unknown"
+
+
+def loso(Z, cols, seed, inner_buffer=False):
+    """Returns {test zone: dict(p=probabilities, thr=(f1 threshold, precision threshold), removed=training rows removed by the buffer)}.
+    When inner_buffer=True, also applies the 40 m leakage buffer inside each inner OOF fold (fixes v1 inner Z3/Z6 leakage)."""
     names, res = sorted(Z), {}
     for s in names:
         tree = cKDTree(Z[s]["tr"][:, :2])
@@ -36,22 +45,42 @@ def loso(Z, cols, seed):
             tr[o] = f[far].reset_index(drop=True)
             nob[o] = int((tree.query(np.c_[g.cx + off[0], g.cy + off[1]])[0] >= BUF).sum())
         tr = {o: f for o, f in tr.items() if S3.is_tp(f).any()}              # a training zone with no sign left after the buffer cannot teach anything
-        oof = {x: S5.proba(S6.fit(pd.concat([tr[o] for o in tr if o != x]), cols, seed), tr[x], cols) for x in tr}
+        oof = {}
+        for x in tr:
+            if inner_buffer:
+                xt = cKDTree(Z[x]["tr"][:, :2])
+                parts = []
+                for o in tr:
+                    if o == x:
+                        continue
+                    fo, oo = tr[o], Z[o]["off"]
+                    ok = xt.query(np.c_[fo.cx + oo[0], fo.cy + oo[1]])[0] >= BUF
+                    if ok.any():
+                        parts.append(fo[ok])
+                inner_tr = pd.concat(parts, ignore_index=True)
+            else:
+                inner_tr = pd.concat([tr[o] for o in tr if o != x])
+            oof[x] = S5.proba(S6.fit(inner_tr, cols, seed), tr[x], cols)
         p = S5.proba(S6.fit(pd.concat(tr.values()), cols, seed), Z[s]["f"], cols)
         res[s] = dict(p=p, thr=(S6.choose(tr, oof, nob, "f1", PREC), S6.choose(tr, oof, nob, "prec", PREC)), removed=removed)
     return res
 
 
-def masks(Z, res):
-    return {op: {s: S5.detect(Z[s]["f"], res[s]["p"], res[s]["thr"][k]) for s in Z} for k, op in enumerate(OPS)}
+def masks(Z, res, extent_nms=False):
+    return {op: {s: S5.detect(Z[s]["f"], res[s]["p"], res[s]["thr"][k], extent_aware=extent_nms) for s in Z} for k, op in enumerate(OPS)}
 
 
 def pooled(Z, M, op):
     return sum(S3.count(Z[s]["f"], M[op][s]) for s in Z)
 
 
-def segment_table(Z, M, op):
-    """Per segment: scored sign objects, hit objects, false detections (strict). Detections go to the nearest segment centre."""
+def dup_tp_count(Z, M, op):
+    return sum(int(S3.is_tp(Z[s]["f"][M[op][s]]).sum()) - int(Z[s]["f"][M[op][s]][S3.is_tp(Z[s]["f"][M[op][s]])].maj_label.nunique()) for s in Z)
+
+
+def segment_table(Z, M, op, all_segments=False):
+    """Per segment: scored sign objects, hit objects, false detections (strict). Detections go to the nearest segment centre.
+    When all_segments=True, retains clean zero-sign / zero-FP segments from segments.csv in the bootstrap."""
     rows = []
     for s in Z:
         f, g, sd = Z[s]["f"], Z[s]["sg"], Z[s]["sd"].dropna(subset=["cx", "cy"])
@@ -61,6 +90,8 @@ def segment_table(Z, M, op):
         a = pd.DataFrame({"seg": g.seg, "n": 1, "hit": g.label.isin(hit).astype(int)})
         b = pd.DataFrame({"seg": seg_of, "fp": 1})
         t = a.groupby("seg")[["n", "hit"]].sum().join(b.groupby("seg").fp.sum(), how="outer").fillna(0)
+        if all_segments:
+            t = t.reindex(Z[s]["sd"]["name"].tolist(), fill_value=0.0)
         t.index = [f"{s}:{i}" for i in t.index]
         rows.append(t)
     return pd.concat(rows).sort_index()                    # fixed order: the bootstrap must not depend on the order of the zones
@@ -96,7 +127,7 @@ def block(Z, res, M, tag):
         L.append(f"-- {tag}, operating point {op}")
         for s in names:
             L.append(f"   zone {s:<2} thr {res[s]['thr'][k]:.2f}  {S6.fmt(S3.count(Z[s]['f'], M[op][s]), len(Z[s]['sg']))}")
-        L.append(f"   POOLED        {S6.fmt(pooled(Z, M, op), sum(len(Z[s]['sg']) for s in names))}")
+        L.append(f"   POOLED        {S6.fmt(pooled(Z, M, op), sum(len(Z[s]['sg']) for s in names))}  dup_tp {dup_tp_count(Z, M, op)}")
     return L
 
 
@@ -108,8 +139,12 @@ def main(a):
     cols = {"base": S5.BASE, "base+context": S5.BASE + S5.CTX, "full": S5.BASE + S5.CTX + S6.NEW}
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    L = [f"E1 leave-one-zone-out on zones {zs}" + ("" if len(zs) == 7 else f"   *** PARTIAL: only {len(zs)} folds, not the planned 7 ***"),
-         f"buffer {BUF:.0f} m around the test zone's path removed from training; random forest 300 trees; operating points: best F1, best recall with precision >= {PREC}", ""]
+    inner_buf = getattr(a, "inner_buffer", False)
+    ext_nms = getattr(a, "extent_nms", False)
+    all_seg = getattr(a, "all_segments", False)
+    L = [f"E1 run metadata: timestamp={time.strftime('%Y-%m-%d %H:%M:%S')} tag='{a.tag}' git_sha={git_short_sha()} zones={zs} inner_buffer={inner_buf} extent_nms={ext_nms} all_segments={all_seg}",
+         f"E1 leave-one-zone-out on zones {zs}" + ("" if len(zs) == 7 else f"   *** PARTIAL: only {len(zs)} folds, not the planned 7 ***"),
+         f"buffer {BUF:.0f} m around the test zone's path removed from training (inner_buffer={inner_buf}); random forest 300 trees; operating points: best F1, best recall with precision >= {PREC}", ""]
     L.append("cluster check (share of scored sign objects that have a sign cluster at T=60; this is NOT the plan's ceiling, which needs bright points: see yeg3d_ceiling.py):")
     for z in zs:
         f = Z[z]["f"]
@@ -118,14 +153,14 @@ def main(a):
     t0, keep = time.time(), {}
     for name, seeds in ((("full", (0,)),) if a.quick else (("full", (0, 1, 2)), ("base+context", (0,)), ("base", (0,)))):
         for seed in seeds:
-            res = loso(Z, cols[name], seed)
-            M = masks(Z, res)
+            res = loso(Z, cols[name], seed, inner_buffer=inner_buf)
+            M = masks(Z, res, extent_nms=ext_nms)
             L += ["", f"===== E1/E3 feature set '{name}', seed {seed}  ({time.time() - t0:.0f} s)  training rows removed by the buffer per test zone: " + str({s: res[s]['removed'] for s in zs})] + block(Z, res, M, f"{name} seed {seed}")
             if name == "full" and seed == 0:
                 keep = (res, M)
             print(f"{name} seed {seed} done, {time.time() - t0:.0f} s", flush=True)
     res, M = keep
-    L += ["", "===== bootstrap (full set, seed 0)"] + [f"   {op}: " + boot(segment_table(Z, M, op)) for op in OPS]
+    L += ["", "===== bootstrap (full set, seed 0)"] + [f"   {op}: " + boot(segment_table(Z, M, op, all_segments=all_seg)) for op in OPS]
     L += ["", f"===== secondary geometry-based match (full set, seed 0; class labels and the 50% purity rule not used)"] + [f"   {op}: " + geo_match(Z, M, op) for op in OPS]
     det, sig = [], []
     for s in zs:
@@ -141,7 +176,7 @@ def main(a):
         sig.append(g.assign(zone=s))
     pd.concat(det).to_csv(out / "E1_full_seed0_detections.csv", index=False)
     pd.concat(sig).to_csv(out / "E1_full_seed0_signs.csv", index=False)
-    (out / "E1_summary.txt").write_text("\n".join(L))
+    (out / "E1_summary.txt").write_text("\n".join(L), encoding="utf-8")
     print("\n".join(L))
 
 
@@ -204,6 +239,9 @@ if __name__ == "__main__":
     p.add_argument("--root", required=True); p.add_argument("--work", required=True)
     p.add_argument("--zones", type=int, nargs="+", default=[1, 2, 3, 4, 5, 6, 7]); p.add_argument("--out")
     p.add_argument("--tag", default="", help="use features<tag>.csv, write results<tag>"); p.add_argument("--quick", action="store_true", help="full feature set, seed 0 only (side experiments)")
+    p.add_argument("--inner-buffer", dest="inner_buffer", action="store_true", help="apply 40 m leakage buffer inside inner OOF folds too")
+    p.add_argument("--extent-nms", dest="extent_nms", action="store_true", help="use extent-aware 3D NMS radius instead of fixed 0.5 m")
+    p.add_argument("--all-segments", dest="all_segments", action="store_true", help="include clean zero-sign segments in bootstrap")
     a = p.parse_args()
     a.root, a.out = str(IO.find_root(a.root)), a.out or str(Path(a.work) / f"results{a.tag}")
     main(a)

@@ -10,7 +10,7 @@ import yeg3d_io as IO
 from retroscan_step2 import SIGN
 
 NAMES = {0: "BikeLane", 1: "Building", 2: "Crosswalk", 3: "Fence", 4: "HighVegetation", 5: "LowVegetation", 6: "Marking", 7: "Median", 8: "NotClassified", 9: "OtherRoad",
-         10: "Pole", 11: "Road", 12: "SharedPathway", 13: "Sidewalk", 14: "Sign", 15: "Signal", 16: "Vehicle", 17: "Walkway", 0: "Unlabelled", SIGN: "Sign"}
+         10: "Pole", 11: "Road", 12: "SharedPathway", 13: "Sidewalk", 14: "Sign", 15: "Signal", 16: "Vehicle", 17: "Walkway", SIGN: "Sign"}
 R = 1.5
 
 

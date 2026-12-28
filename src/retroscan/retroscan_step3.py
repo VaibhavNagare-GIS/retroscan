@@ -18,9 +18,11 @@ FEAT = ["n", "e1", "e2", "e3", "nz", "zmin", "zmax", "refl_mean", "refl_p90", "s
 # size gate for clusters that get shape features; the frozen values are the defaults, yeg3d_featurize can override them for a labelled side experiment
 GATE_N, GATE_XY, GATE_Z = 30000, 3.0, 3.0
 
-def cluster(C, T, vox, eps, nany):
+def cluster(C, T, vox, eps, nany, raw_refl=None):
     """Voxel-thin the points with reflectance >= T, DBSCAN the voxel centres, describe every cluster."""
-    C = C[C["reflectance"] >= T]
+    keep_t = C["reflectance"] >= T
+    C = C[keep_t]
+    rr_in = np.asarray(raw_refl, dtype="f8")[keep_t] if raw_refl is not None else None
     p = np.stack([C["x"], C["y"], C["z"]], 1).astype("f8")
     ijk = np.floor(p / vox).astype("i8")
     ijk -= ijk.min(0)
@@ -32,10 +34,13 @@ def cluster(C, T, vox, eps, nany):
     lab = DBSCAN(eps=eps, min_samples=3, n_jobs=-1).fit_predict(cen)[inv]     # ponytail: one DBSCAN per section, no windows; voxels keep it small
     k = lab >= 0
     r = np.sqrt(sum((C[a] - C[a + "_origin"]).astype("f8") ** 2 for a in "xyz"))
-    d = pd.DataFrame({"cid": lab[k], "x": C["x"][k], "y": C["y"][k], "z": C["z"][k],
-                      "h": (C["z"] - (C["z_origin"] - SENSOR_H))[k], "refl": C["reflectance"][k],
-                      "label": C["label"][k], "cls": C["class"][k], "r": r[k],
-                      "xo": C["x_origin"][k], "yo": C["y_origin"][k], "zo": C["z_origin"][k]})
+    data = {"cid": lab[k], "x": C["x"][k], "y": C["y"][k], "z": C["z"][k],
+            "h": (C["z"] - (C["z_origin"] - SENSOR_H))[k], "refl": C["reflectance"][k],
+            "label": C["label"][k], "cls": C["class"][k], "r": r[k],
+            "xo": C["x_origin"][k], "yo": C["y_origin"][k], "zo": C["z_origin"][k]}
+    if rr_in is not None:
+        data["raw_refl"] = rr_in[k]
+    d = pd.DataFrame(data)
     a = d.groupby("cid").agg(n=("x", "size"), zmin=("h", "min"), zmax=("h", "max"), refl_mean=("refl", "mean"),
                              r_med=("r", "median"), cx=("x", "mean"), cy=("y", "mean"), cz=("z", "mean"),
                              ox=("xo", "mean"), oy=("yo", "mean"), oz=("zo", "mean"),
@@ -57,9 +62,17 @@ def cluster(C, T, vox, eps, nany):
         a = a.join(pd.DataFrame(f, index=["e1", "e2", "e3", "nz", "nx", "ny"]).T)
         a = a.join(ds.groupby("cid").refl.quantile(0.9).rename("refl_p90"))
         a = a.join((ds.refl == 255).groupby(ds.cid).mean().rename("sat"))
+        if rr_in is not None:
+            a = a.join(ds.groupby("cid").raw_refl.mean().rename("raw_refl_mean"))
+            a = a.join(ds.groupby("cid").raw_refl.quantile(0.9).rename("raw_refl_p90"))
+            a = a.join((ds.raw_refl >= 255).groupby(ds.cid).mean().rename("raw_sat"))
     for col in FEAT + ["nx", "ny"]:
         if col not in a:
             a[col] = np.nan
+    if rr_in is not None:
+        for col in ("raw_refl_mean", "raw_refl_p90", "raw_sat"):
+            if col not in a:
+                a[col] = np.nan
     return a.reset_index()
 
 
@@ -136,7 +149,8 @@ def main(a):
             f = f"{a.work}/cache/{n}_clusters_T{T}_v{a.vox}_e{a.eps}.csv"
             if not os.path.exists(f):
                 if C is None:
-                    C = np.load(glob.glob(f"{a.work}/cache/{n}_*_cand_t60.npz")[0])["cand"]
+                    with np.load(glob.glob(f"{a.work}/cache/{n}_*_cand_t60.npz")[0]) as zf:
+                        C = zf["cand"]
                 print(f"clustering {n} T={T}", flush=True)
                 cluster(C, T, a.vox, a.eps, a.nany).to_csv(f + ".tmp", index=False)
                 os.replace(f + ".tmp", f)
@@ -169,7 +183,8 @@ def main(a):
     rep.append(f"\nin-sample reference (tuned on all three, OPTIMISTIC, do not report as a result): {th}\n  {fmt(c, n_all)}")
     pd.concat(acc).to_csv(a.work + "/step3_accepted.csv", index=False)
     txt = "\n".join(rep)
-    open(a.work + "/step3_report.txt", "w").write(txt)
+    with open(a.work + "/step3_report.txt", "w", encoding="utf-8") as fo:
+        fo.write(txt)
     print(txt)
     return pooled
 

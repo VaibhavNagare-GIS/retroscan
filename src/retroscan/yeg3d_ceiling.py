@@ -9,7 +9,7 @@ import numpy as np, pandas as pd
 import yeg3d_io as IO
 from retroscan_apply import DT
 from retroscan_step2 import SIGN, HMIN, HMAX
-from yeg3d_ground import skey
+from yeg3d_ground import lookup_ground
 
 LAD, NMIN = (30, 40, 50, 60, 70, 80, 90, 101), 10
 
@@ -18,21 +18,23 @@ def zone_counts(w, z, chunk=8_000_000, hmin=HMIN, hmax=HMAX):
     zd = Path(w) / f"zone{z}"
     lut = np.array(IO.jload(Path(w) / "calib" / "lut.json")["zones"][str(z)], "f4")
     sg = pd.read_csv(zd / "signs.csv")
-    g = np.load(Path(w) / "calib" / f"ground_zone{z}.npz")
-    keys, hh = g["keys"], g["h"]
+    with np.load(Path(w) / "calib" / f"ground_zone{z}.npz") as g:
+        keys, hh = g["keys"], g["h"]
     acc = {T: np.zeros(int(sg.label.max()) + 1, np.int64) for T in LAD}
     mm = np.memmap(zd / "points.dat", DT, "r")
-    for i in range(0, len(mm), chunk):
-        c = mm[i:i + chunk]
-        c = np.array(c[c["class"] == SIGN])
-        if len(c):
-            pos = np.minimum(np.searchsorted(keys, skey(c["x_origin"], c["y_origin"], c["z_origin"])), len(keys) - 1)
-            hs = c["z"].astype("f8") - (c["z_origin"].astype("f8") - hh[pos])             # height above the local road, as in yeg3d_featurize
-            inb = (hs >= hmin) & (hs <= hmax)
-            r = lut[np.clip(np.rint(c["reflectance"]), 0, 255).astype(int)]
-            for T in LAD:
-                acc[T] += np.bincount(c["label"][inb & (r >= T)].astype(np.int64), minlength=len(acc[T]))
-    del mm
+    try:
+        for i in range(0, len(mm), chunk):
+            c = mm[i:i + chunk]
+            c = np.array(c[c["class"] == SIGN])
+            if len(c):
+                hloc, _ = lookup_ground(keys, hh, c["x_origin"], c["y_origin"], c["z_origin"])
+                hs = c["z"].astype("f8") - (c["z_origin"].astype("f8") - hloc)             # height above the local road, as in yeg3d_featurize
+                inb = (hs >= hmin) & (hs <= hmax)
+                r = lut[np.clip(np.rint(c["reflectance"]), 0, 255).astype(int)]
+                for T in LAD:
+                    acc[T] += np.bincount(c["label"][inb & (r >= T)].astype(np.int64), minlength=len(acc[T]))
+    finally:
+        del mm
     return {T: int((acc[T][sg.label.to_numpy()] >= NMIN).sum()) for T in LAD}, len(sg)
 
 

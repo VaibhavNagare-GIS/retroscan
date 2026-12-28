@@ -117,7 +117,11 @@ def report_csv(tag, g, acc, tp_det):
 
 
 def run(a):
-    P = json.load(open(a.params)) if a.params else {}
+    if a.params:
+        with open(a.params, encoding="utf-8") as f:
+            P = json.load(f)
+    else:
+        P = {}
     a.sensor_h = P.get("sensor_h", a.sensor_h)
     lut = None if (a.no_lut or "lut" not in P) else np.array(P["lut"], "f4")
     rf, cols, thr = train(a)
@@ -163,7 +167,8 @@ def run(a):
             lines.append(f"{op:<9} {S6.fmt(pool[op], npool)}")
     txt = "\n".join(lines)
     print(txt)
-    open(f"{a.out}/summary.txt", "w").write(txt)
+    with open(f"{a.out}/summary.txt", "w", encoding="utf-8") as fo:
+        fo.write(txt)
 
 
 def fit_params(a):
@@ -182,7 +187,8 @@ def fit_params(a):
             Ht += np.bincount(np.clip(np.rint(np.asarray(v[i:i + 5_000_000])), 0, 255).astype(int), minlength=256)
     cs, ct = (np.cumsum(Hs) - Hs / 2) / Hs.sum(), np.cumsum(Ht) / Ht.sum()
     lut = np.minimum(np.searchsorted(ct, cs), 255).astype(float)
-    json.dump(dict(sensor_h=float(np.median(hs)), lut=lut.tolist(), dev=a.dev, per_file_height=hs), open(a.params, "w"))
+    with open(a.params, "w", encoding="utf-8") as fo:
+        json.dump(dict(sensor_h=float(np.median(hs)), lut=lut.tolist(), dev=a.dev, per_file_height=hs), fo)
     print("sensor height per dev file (m):", np.round(hs, 2), "-> used:", round(float(np.median(hs)), 2))
     print("intensity -> reflectance match:", {int(k): int(lut[k]) for k in (1, 3, 5, 10, 20, 40, 60, 100, 150, 255)})
 
@@ -213,7 +219,8 @@ def synth(d, kind, labelled=True):
     for n, c in zip(names, cols):
         arr[n] = R[c].to_numpy()
     path = f"{d}/{kind}.ply"
-    open(path, "wb").write(("ply\nformat binary_little_endian 1.0\nelement vertex %d\n" % len(arr) + "".join(f"property {t} {n}\n" for n, t in zip(names, types_)) + "end_header\n").encode() + arr.tobytes())
+    with open(path, "wb") as fo:
+        fo.write(("ply\nformat binary_little_endian 1.0\nelement vertex %d\n" % len(arr) + "".join(f"property {t} {n}\n" for n, t in zip(names, types_)) + "end_header\n").encode() + arr.tobytes())
     return path
 
 
@@ -223,9 +230,11 @@ def selftest():
     a = types.SimpleNamespace(**base, kind="pc3d", files=[synth(d, "pc3d")])
     a.dev, a.ref_ply, a.params = a.files, [f"{d}/A.ply"], d + "/params.json"
     fit_params(a)
-    assert abs(json.load(open(a.params))["sensor_h"] - 2.71) < .05
+    with open(a.params, encoding="utf-8") as f:
+        assert abs(json.load(f)["sensor_h"] - 2.71) < .05
     run(a)
-    pooled = open(a.out + "/summary.txt").read()
+    with open(a.out + "/summary.txt", encoding="utf-8") as f:
+        pooled = f.read()
     assert "hit   " in pooled and "POOLED" in pooled
     p = synth(d, "pll")
     g = pd.DataFrame([dict(file="pll", x=-14 + 4 * i, y=6, z=2.4, unsure=False, note="") for i in range(8)])

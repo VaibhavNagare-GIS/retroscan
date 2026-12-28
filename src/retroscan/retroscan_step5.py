@@ -40,6 +40,8 @@ def build_ctx(v, vox, chunk):
             P = np.stack([s["x"][m], s["y"][m], s["z"][m], h[m], s["reflectance"][m]], 1).astype("f8")
             M, c = vox_mean(P, vox)
             out.append(np.c_[M, c])
+    if not out:
+        return None
     A = np.concatenate(out)
     M, c = vox_mean(A[:, :5], vox, A[:, 5])      # merge voxels that were split across chunks
     return {k: M[:, i].astype("f4") for i, k in enumerate(["x", "y", "z", "h", "refl"])} | {"n": c.astype("f4")}
@@ -81,13 +83,27 @@ def proba(rf, df, cols):
     return rf.predict_proba(df[cols].fillna(-1).to_numpy())[:, 1]
 
 
-def detect(df, p, thr, rad=0.5):
-    """Accept clusters with probability >= thr, strongest first, one per 0.5 m (merges duplicates across thresholds T)."""
+def detect(df, p, thr, rad=0.5, extent_aware=False):
+    """Accept clusters with probability >= thr, strongest first, merging duplicates across thresholds T.
+    Default extent_aware=False keeps frozen v1 fixed radius; extent_aware=True uses min(2.0, max(rad, 0.5*(e1_i + e1_j)))."""
     C, keep, mask = df[["cx", "cy", "cz"]].to_numpy(), [], np.zeros(len(df), bool)
+    e1 = df["e1"].to_numpy("f8") if (extent_aware and "e1" in df.columns) else None
     for i in np.argsort(-p):
         if p[i] < thr:
             break
-        if not keep or np.linalg.norm(C[keep] - C[i], axis=1).min() > rad:
+        if not keep:
+            keep.append(i)
+            mask[i] = True
+            continue
+        dists = np.linalg.norm(C[keep] - C[i], axis=1)
+        if e1 is None:
+            ok = dists.min() > rad
+        else:
+            ei = e1[i] if np.isfinite(e1[i]) else 0.0
+            ek = np.where(np.isfinite(e1[keep]), e1[keep], 0.0)
+            r_pair = np.minimum(2.0, np.maximum(rad, 0.5 * (ei + ek)))
+            ok = bool((dists > r_pair).all())
+        if ok:
             keep.append(i)
             mask[i] = True
     return pd.Series(mask, index=df.index)
@@ -130,7 +146,8 @@ def main(a):
             f = f"{cache}_feat_T{T}_v{a.vox}_e{a.eps}.csv"
             if not os.path.exists(f):
                 if C is None:
-                    C = np.load(glob.glob(f"{a.work}/cache/{n}_*_cand_t60.npz")[0])["cand"]
+                    with np.load(glob.glob(f"{a.work}/cache/{n}_*_cand_t60.npz")[0]) as zf:
+                        C = zf["cand"]
                 if cloud is None:
                     cf = f"{cache}_ctx_v{a.vox}.npz"
                     if not os.path.exists(cf):
@@ -139,7 +156,8 @@ def main(a):
                         np.savez(cf + ".tmp.npz", **build_ctx(v, a.vox, a.chunk))
                         os.replace(cf + ".tmp.npz", cf)
                         del v
-                    cloud = dict(np.load(cf))
+                    with np.load(cf) as zf:
+                        cloud = {k: zf[k] for k in zf.files}
                 print(f"clustering + context {n} T={T}", flush=True)
                 cl = cluster(C, T, a.vox, a.eps, a.nany)
                 cl.merge(ctx_features(cl, cloud, T), on="cid", how="left").to_csv(f + ".tmp", index=False)
@@ -184,7 +202,8 @@ def main(a):
     rep.append("\nfeature importance (all sections, descriptive): " + ", ".join(
         f"{c} {i:.2f}" for c, i in sorted(zip(BASE + CTX, imp), key=lambda t: -t[1])[:10]))
     txt = "\n".join(rep)
-    open(a.work + "/step5_report.txt", "w").write(txt)
+    with open(a.work + "/step5_report.txt", "w", encoding="utf-8") as fo:
+        fo.write(txt)
     print(txt)
     return out
 
@@ -221,7 +240,8 @@ def selftest():
         a = np.concatenate(parts)
         hdr = "ply\nformat binary_little_endian 1.0\nelement vertex %d\n" % len(a) + "".join(
             f"property {t} {k}\n" for k, t in cols) + "end_header\n"
-        open(f"{d}/{s}.ply", "wb").write(hdr.encode() + a.tobytes())
+        with open(f"{d}/{s}.ply", "wb") as fo:
+            fo.write(hdr.encode() + a.tobytes())
         v = open_ply(f"{d}/{s}.ply")
         np.savez(f"{d}/cache/{s}_{os.path.getsize(f'{d}/{s}.ply')}_cand_t60.npz", cand=candidates(v, 60, 10 ** 6))
         objs += [(s, SIGN, 1000 + i, 0, 0, 0, 0) for i in range(8)]

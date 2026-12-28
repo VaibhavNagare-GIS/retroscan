@@ -175,7 +175,8 @@ def main(a):
             os.replace(cache + "_b.tmp.npz", cache + "_b.npz")
             del v
         t = pd.read_csv(cache + "_classes.csv")
-        B = dict(np.load(cache + "_b.npz"))
+        with np.load(cache + "_b.npz") as zf:
+            B = {k: zf[k] for k in zf.files}
         ids = [int(i) for i in B.pop("ids")]
         rep.append(report(n, t, (ids[:-1], ids[-1]), B, a.gpct))
         H = dict(zip(B["cls"].tolist(), B["H"]))
@@ -183,7 +184,8 @@ def main(a):
             curves[f"{n} {lab}"] = med_by_bin(H[cid])[0]
     pd.DataFrame(curves).to_csv(a.work + "/median_reflectance_by_range.csv", index_label="range_bin_m")
     txt = "\n".join(rep)
-    open(a.work + "/audit_report.txt", "w").write(txt)
+    with open(a.work + "/audit_report.txt", "w", encoding="utf-8") as fo:
+        fo.write(txt)
     print(txt)
 
 
@@ -208,10 +210,11 @@ def selftest():
         a["reflectance"][s_] = np.where(a["class"][s_] == 7, 200, 30)
         h = "ply\nformat binary_little_endian 1.0\nelement vertex %d\n" % m + "".join(
             f"property {t} {c}\n" for c, t in cols) + "end_header\n"
-        open(f"{d}/{n}.ply", "wb").write(h.encode() + a.tobytes())
+        with open(f"{d}/{n}.ply", "wb") as fo:
+            fo.write(h.encode() + a.tobytes())
     main(types.SimpleNamespace(ply=d, work=d + "/w", names=list(EXPECT["signboard"]), chunk=20000, gpct=2.0, ids=[7, 8, 100]))
-    B = np.load(__import__("glob").glob(d + "/w/cache/Paris_*_b.npz")[0])
-    sg = B["signs"]
+    with np.load(__import__("glob").glob(d + "/w/cache/Paris_*_b.npz")[0]) as B:
+        sg = B["signs"]
     assert set(np.unique(sg["class"])) == {7, 8}
     assert np.median(sg["reflectance"][sg["class"] == 7]) == 200 and np.median(sg["reflectance"][sg["class"] == 8]) == 30
     t = pd.DataFrame({"class": [1, 2, 3], "n_points": [34.8e6, 113.6e3, 68.34e3], "n_objects": [1, 82, 20]})

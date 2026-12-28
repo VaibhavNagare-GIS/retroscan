@@ -53,7 +53,8 @@ def load(a):
     for n in a.names:
         cache = f"{a.work}/cache/{n}_{os.path.getsize(f'{a.ply}/{n}.ply')}"
         ctx = f"{cache}_ctx_v{a.vox}.npz"
-        sc = float(np.percentile(np.load(ctx)["refl"], 90))                  # label-free brightness reference of the scene
+        with np.load(ctx) as zf:
+            sc = float(np.percentile(zf["refl"], 90))                  # label-free brightness reference of the scene
         parts = []
         for T in a.ts:
             f1_ = f"{cache}_feat_T{T}_v{a.vox}_e{a.eps}.csv"
@@ -62,19 +63,20 @@ def load(a):
                 sys.exit("run retroscan_step5.py first")
             if not os.path.exists(f2):
                 print(f"extra features {n} T={T}", flush=True)
-                more_features(pd.read_csv(f1_), dict(np.load(ctx))).to_csv(f2 + ".tmp", index=False)
+                with np.load(ctx) as zf:
+                    more_features(pd.read_csv(f1_), {k: zf[k] for k in zf.files}).to_csv(f2 + ".tmp", index=False)
                 os.replace(f2 + ".tmp", f2)
             parts.append(pd.read_csv(f1_).merge(pd.read_csv(f2), on="cid", how="left").assign(section=n, T=T))
         df = pd.concat(parts, ignore_index=True)
         df["rel_mean"], df["rel_p90"], df["scene_p90"] = df.refl_mean / sc, df.refl_p90 / sc, sc
         frames[n] = df[df.e1.notna()].reset_index(drop=True)
         if os.path.exists(f"{cache}_b.npz"):
-            B = np.load(f"{cache}_b.npz")
-            for cid, lab in ((BUILDING, "building"), (ROAD, "road"), (SIGN, "traffic sign")):
-                if cid in B["cls"]:
-                    h = B["H"][list(B["cls"]).index(cid)].sum(0).cumsum()
-                    diag.append(f"  {n:<7} {lab:<13} p50 {int((h >= h[-1] * .5).argmax()):>3}  p90 {int((h >= h[-1] * .9).argmax()):>3}  "
-                                f"p99 {int((h >= h[-1] * .99).argmax()):>3}")
+            with np.load(f"{cache}_b.npz") as B:
+                for cid, lab in ((BUILDING, "building"), (ROAD, "road"), (SIGN, "traffic sign")):
+                    if cid in B["cls"]:
+                        h = B["H"][list(B["cls"]).index(cid)].sum(0).cumsum()
+                        diag.append(f"  {n:<7} {lab:<13} p50 {int((h >= h[-1] * .5).argmax()):>3}  p90 {int((h >= h[-1] * .9).argmax()):>3}  "
+                                    f"p99 {int((h >= h[-1] * .99).argmax()):>3}")
         diag.append(f"  {n:<7} scene p90 of all band voxels: {sc:.0f}")
     return frames, diag
 
@@ -177,7 +179,11 @@ def main(a):
         f = frames[s].assign(p=out[s][0], tp=is_tp(frames[s]))
         hit = set(f[detect(frames[s], out[s][0], out[s][1]) & f.tp].maj_label)
         cache = f"{a.work}/cache/{s}_{os.path.getsize(f'{a.ply}/{s}.ply')}"
-        S = np.load(cache + "_b.npz")["signs"] if os.path.exists(cache + "_b.npz") else None
+        if os.path.exists(cache + "_b.npz"):
+            with np.load(cache + "_b.npz") as zf:
+                S = zf["signs"]
+        else:
+            S = None
         cen = pd.DataFrame({"label": S["label"], "x": S["x"], "y": S["y"], "z": S["z"]}).groupby("label").mean() if S is not None else None
         for _, o in objs[(objs.dataset == s) & (objs["class"] == SIGN)].iterrows():
             if o.label in hit:
@@ -195,7 +201,8 @@ def main(a):
     rep.append("\nfeature importance (all sections, descriptive): " + ", ".join(
         f"{c} {i:.2f}" for c, i in sorted(zip(BASE + CTX + NEW, imp), key=lambda t: -t[1])[:12]))
     txt = "\n".join(rep)
-    open(a.work + "/step6_report.txt", "w").write(txt)
+    with open(a.work + "/step6_report.txt", "w", encoding="utf-8") as fo:
+        fo.write(txt)
     print(txt)
     return res, frames
 

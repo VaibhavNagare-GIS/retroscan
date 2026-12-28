@@ -75,7 +75,8 @@ def candidates(v, tmin, chunk, cap=30_000_000):
 
 
 def names_from_xml(path):
-    return {int(a): b for a, b in re.findall(r'<class id="(\d+)" en="([^"]*)"', open(path, encoding="utf8").read())}
+    with open(path, encoding="utf-8") as f:
+        return {int(a): b for a, b in re.findall(r'<class id="(\d+)" en="([^"]*)"', f.read())}
 
 
 def main(a):
@@ -87,7 +88,8 @@ def main(a):
         cache = f"{a.work}/cache/{n}_{sz}"
         if not os.path.exists(cache + "_b.npz"):
             sys.exit(f"no audit cache for {n}, run retroscan_audit.py first")
-        objs.append(objects(np.load(cache + "_b.npz")["signs"], n))
+        with np.load(cache + "_b.npz") as zf:
+            objs.append(objects(zf["signs"], n))
         cf = f"{cache}_cand_t{a.tmin}.npz"
         if not os.path.exists(cf):
             path, _ = local(src, n)
@@ -96,7 +98,8 @@ def main(a):
             np.savez(cf + ".tmp.npz", cand=C)
             os.replace(cf + ".tmp.npz", cf)
             del v, C
-        C = np.load(cf)["cand"]
+        with np.load(cf) as zf:
+            C = zf["cand"]
         t = pd.read_csv(cache + "_classes.csv").set_index("class")
         vc = pd.Series(C["class"]).value_counts()
         rep.append(f"\n===== {n}: {len(C):,} candidates (height band, reflectance >= {a.tmin}) =====")
@@ -113,7 +116,8 @@ def main(a):
     rep.append("\ntraffic sign objects, 10th / 50th / 90th percentile:")
     rep.append(s.quantile([0.1, 0.5, 0.9]).round(2).to_string())
     txt = "\n".join(rep)
-    open(a.work + "/step2_report.txt", "w").write(txt)
+    with open(a.work + "/step2_report.txt", "w", encoding="utf-8") as fo:
+        fo.write(txt)
     print(txt)
 
 

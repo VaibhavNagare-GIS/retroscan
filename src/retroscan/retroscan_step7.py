@@ -165,10 +165,12 @@ def main(a):
               "properties": {"section": r.section, "p": round(r.p, 3), "desc": None if r.desc_raw != r.desc_raw else round(r.desc_raw, 1)}}
              for r in D.itertuples() if hasattr(r, "lon")]
     if feats:
-        json.dump({"type": "FeatureCollection", "features": feats}, open(a.work + "/step7_detections.geojson", "w"))
+        with open(a.work + "/step7_detections.geojson", "w", encoding="utf-8") as fo:
+            json.dump({"type": "FeatureCollection", "features": feats}, fo)
     txt = report(D[D.described])
     txt += f"\n\nnot described (no plane or too few points): {int((~D.described).sum())} of {len(D)}"
-    open(a.work + "/step7_report.txt", "w").write(txt)
+    with open(a.work + "/step7_report.txt", "w", encoding="utf-8") as fo:
+        fo.write(txt)
     print(txt)
     return D
 

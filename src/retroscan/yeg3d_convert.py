@@ -18,15 +18,24 @@ HB = np.arange(-2, 8.0001, 0.01)                  # bins for (scanner height min
 
 
 def keys(P, I):
-    """One int64 per point from x y z in cm (local coordinates) and intensity: used only to find exact duplicates."""
-    c = np.rint(P * 100).astype(np.int64)
-    if len(c) and (c.min() < 0 or c[:, :2].max() >= 1 << 20 or c[:, 2].max() >= 1 << 15):
-        raise ValueError("coordinates outside the packing range: zone is larger than about 10 km or offset is wrong")
-    return (c[:, 0] << 43) | (c[:, 1] << 23) | (c[:, 2] << 8) | np.rint(I).astype(np.int64).clip(0, 255)
+    """Overflow-proof (N, 4) int64 keys [x_cm, y_cm, z_cm, I_int] for exact duplicate detection across any coordinate span."""
+    if len(P) == 0:
+        return np.zeros((0, 4), dtype="<i8")
+    c = np.rint(np.asarray(P, dtype="f8") * 100.0).astype("<i8")
+    ri = np.rint(np.asarray(I, dtype="f8")).astype("<i8").clip(0, 255)
+    return np.column_stack([c, ri])
+
+
+KEY4_DT = np.dtype([("x", "<i8"), ("y", "<i8"), ("z", "<i8"), ("i", "<i8")])
+
+
+def kview(K):
+    """Contiguous structured int64 view of (N, 4) <i8 keys for signed numeric row-wise isin/sort."""
+    return np.ascontiguousarray(K, dtype="<i8").view(KEY4_DT).ravel()
 
 
 def kbox(K):
-    return (int((K >> 43).min()), int((K >> 43).max()), int(((K >> 23) & 0xFFFFF).min()), int(((K >> 23) & 0xFFFFF).max())) if len(K) else None
+    return (int(K[:, 0].min()), int(K[:, 0].max()), int(K[:, 1].min()), int(K[:, 1].max())) if len(K) else None
 
 
 def link(P, dist=LINK, vox=VOX):
@@ -65,12 +74,15 @@ def do_segment(path, z, root, tree, traj, off, sd):
     ndup = 0
     if len(K):
         b, dup = kbox(K), np.zeros(len(K), bool)
+        Kv = kview(K)
         for pj in sorted(sd.glob("*.json")):                  # earlier segments that touch this one
             o = IO.jload(pj)
             if o["name"] != name and o["box"] and not (o["box"][1] < b[0] or o["box"][0] > b[1] or o["box"][3] < b[2] or o["box"][2] > b[3]):
                 Kj = np.load(sd / f"{o['name']}.keys.npy")
-                xj, yj = Kj >> 43, (Kj >> 23) & 0xFFFFF
-                dup |= np.isin(K, Kj[(xj >= b[0]) & (xj <= b[1]) & (yj >= b[2]) & (yj <= b[3])])
+                if len(Kj):
+                    m = (Kj[:, 0] >= b[0]) & (Kj[:, 0] <= b[1]) & (Kj[:, 1] >= b[2]) & (Kj[:, 1] <= b[3])
+                    if m.any():
+                        dup |= np.isin(Kv, kview(Kj[m]))
         ndup = int(dup.sum())
         sel = np.flatnonzero(keep)[~dup]
     else:
@@ -88,7 +100,7 @@ def do_segment(path, z, root, tree, traj, off, sd):
     road = lab[keep] == ROAD_L
     hh = np.histogram((a["z_origin"] - a["z"])[road], HB)[0]
     np.save(sd / f"{name}.npy", a)
-    np.save(sd / f"{name}.keys.npy", np.sort(Kk))
+    np.save(sd / f"{name}.keys.npy", Kk[np.argsort(kview(Kk))] if len(Kk) else Kk)
     q = np.percentile(Ik, [50, 90, 99]) if len(Ik) else [0, 0, 0]
     rI = Ik[road]                                        # road is a stable material: its median per segment shows per-segment normalisation
     st = dict(name=name, n_all=n_all, n14=int(is14.sum()), n_sign_ply=int(n_sign_ply), n_cut=int(len(K)), n_dup=ndup, n_kept=int(len(a)),

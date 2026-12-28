@@ -14,30 +14,66 @@ from retroscan_apply import DT
 ROAD_L, RH, WIN, MIN_N, BREAK = 11, 6.0, 21, 50, 50.0
 
 
+def skey_rows(x, y, z):
+    """Overflow-proof (N, 3) int64 cm keys from float32 local coordinates (works for arbitrary XY/Z spans and signs)."""
+    xyz = np.column_stack([
+        np.asarray(x, dtype="f4").astype("f8"),
+        np.asarray(y, dtype="f4").astype("f8"),
+        np.asarray(z, dtype="f4").astype("f8"),
+    ])
+    return np.rint(xyz * 100.0).astype("<i8")
+
+
+SKEY_DT = np.dtype([("x", "<i8"), ("y", "<i8"), ("z", "<i8")])
+
+
+def skey_void(rows):
+    """Contiguous structured int64 view of (N, 3) <i8 rows for signed numeric sort/searchsorted/unique."""
+    return np.ascontiguousarray(rows, dtype="<i8").view(SKEY_DT).ravel()
+
+
 def skey(x, y, z):
-    """int64 id of a trajectory sample from its float32 local coordinates (same rounding on both sides)."""
+    """Legacy 1D bit-packed key helper kept only for backward compatibility with old 1D ground_zone*.npz files."""
     c = np.rint(np.asarray([x, y, z], dtype="f4").astype("f8") * 100).astype(np.int64)
     return (c[0] << 40) | (c[1] << 20) | c[2]
 
 
+def lookup_ground(keys, h, xo, yo, zo):
+    """Look up smoothed local road height for origin points (xo, yo, zo).
+    Supports both new (N, 3) int64 keys and legacy 1D packed int64 keys. Returns (h_vals, found_mask)."""
+    if keys.ndim == 2:
+        kv = skey_void(keys)
+        qv = skey_void(skey_rows(xo, yo, zo))
+    else:
+        kv = keys
+        qv = skey(xo, yo, zo)
+    pos = np.minimum(np.searchsorted(kv, qv), len(kv) - 1)
+    found = kv[pos] == qv
+    return h[pos], found
+
+
 def local_heights(pts_path, tl, chunk=5_000_000):
-    """tl: (N,3) trajectory in local coordinates, in drive order. Returns DataFrame i, key, n, h_raw, h_smooth."""
+    """tl: (N,3) trajectory in local coordinates, in drive order. Returns DataFrame i, kx, ky, kz, n, h_raw, h_smooth."""
     tl32 = np.asarray(tl, dtype="f4")
-    K = skey(tl32[:, 0], tl32[:, 1], tl32[:, 2])
+    K = skey_rows(tl32[:, 0], tl32[:, 1], tl32[:, 2])
     mm = np.memmap(pts_path, DT, "r")
     ks, vs = [], []
-    for i in range(0, len(mm), chunk):
-        c = np.array(mm[i:i + chunk])
-        c = c[c["class"] == ROAD_L]
-        c = c[np.hypot(c["x"].astype("f8") - c["x_origin"], c["y"].astype("f8") - c["y_origin"]) <= RH]
-        if len(c):
-            ks.append(skey(c["x_origin"], c["y_origin"], c["z_origin"])); vs.append((c["z_origin"].astype("f8") - c["z"]))
-    del mm
+    try:
+        for i in range(0, len(mm), chunk):
+            c = np.array(mm[i:i + chunk])
+            c = c[c["class"] == ROAD_L]
+            c = c[np.hypot(c["x"].astype("f8") - c["x_origin"], c["y"].astype("f8") - c["y_origin"]) <= RH]
+            if len(c):
+                ks.append(skey_rows(c["x_origin"], c["y_origin"], c["z_origin"]))
+                vs.append(c["z_origin"].astype("f8") - c["z"])
+    finally:
+        del mm
     if not ks:
         sys.exit("no road points near the trajectory")
-    g = pd.DataFrame({"k": np.concatenate(ks), "v": np.concatenate(vs)}).groupby("k").v.agg(["median", "size"])
-    d = pd.DataFrame({"i": np.arange(len(K)), "key": K})
-    d = d.join(g, on="key").rename(columns={"median": "h_raw", "size": "n"})
+    ak = np.concatenate(ks, axis=0)
+    g = pd.DataFrame({"kx": ak[:, 0], "ky": ak[:, 1], "kz": ak[:, 2], "v": np.concatenate(vs)}).groupby(["kx", "ky", "kz"]).v.agg(["median", "size"])
+    d = pd.DataFrame({"i": np.arange(len(K)), "kx": K[:, 0], "ky": K[:, 1], "kz": K[:, 2]})
+    d = d.join(g, on=["kx", "ky", "kz"]).rename(columns={"median": "h_raw", "size": "n"})
     d["n"] = d.n.fillna(0).astype(int)
     d.loc[d.n < MIN_N, "h_raw"] = np.nan
     step = np.r_[0.0, np.hypot(*np.diff(tl32[:, :2].astype("f8"), axis=0).T)]
@@ -65,8 +101,10 @@ def run(root, work, zones):
         tl = IO.read_traj(IO.traj_path(root, z)) - off
         d = local_heights(zd / "points.dat", tl)
         d.to_csv(w / "calib" / f"ground_zone{z}.csv", index=False)
-        u = d.groupby("key").h_smooth.mean().sort_index()
-        np.savez(w / "calib" / f"ground_zone{z}.npz", keys=u.index.to_numpy(), h=u.to_numpy())
+        u = d.groupby(["kx", "ky", "kz"], sort=False).h_smooth.mean().reset_index()
+        karr = u[["kx", "ky", "kz"]].to_numpy(dtype="<i8")
+        ord_ = np.argsort(skey_void(karr))
+        np.savez(w / "calib" / f"ground_zone{z}.npz", keys=karr[ord_], h=u["h_smooth"].to_numpy()[ord_])
         r, s = d.h_raw.dropna(), d.h_smooth
         out[z] = float(s.median())
         L.append(f"zone {z}: trajectory pieces (jumps over {BREAK:.0f} m): {int(d.piece.max()) + 1}; {len(d)} samples, {len(r)} with 50+ road points; local height raw p5/p50/p95 {r.quantile(.05):.2f}/{r.median():.2f}/{r.quantile(.95):.2f}; "
@@ -120,8 +158,12 @@ def selftest():
     for z in (1,):
         C.main(argparse.Namespace(root=str(root), work=d + "/w", zone=z, force=False))
     run(root, d + "/w", [1])
-    g = np.load(d + "/w/calib/ground_zone1.npz")
-    assert abs(float(np.median(g["h"])) - 2.5) < 0.02 and np.all(np.diff(g["keys"]) > 0)
+    with np.load(d + "/w/calib/ground_zone1.npz") as g:
+        gv = g["h"]
+        gk = g["keys"]
+    assert abs(float(np.median(gv)) - 2.5) < 0.02
+    assert gk.ndim == 2 and gk.shape[1] == 3
+    assert np.array_equal(np.argsort(skey_void(gk), kind="mergesort"), np.arange(len(gk)))
     print("GROUND SELFTEST OK")
 
 

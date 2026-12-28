@@ -20,11 +20,26 @@ def match(Hs, Ht):
     return np.minimum(np.searchsorted(ct, cs), 255).astype(int)
 
 
+def match_tail_preserve(Hs, Ht, anchor_q=0.99):
+    """Piecewise map that preserves retroreflective tail dynamic range: quantile-match [0..src_p]
+    to [0..tgt_p], then linearly stretch [src_p..255] onto [tgt_p..255] so 255 stays 255."""
+    src_p = pct(Hs, anchor_q)
+    tgt_p = pct(Ht, anchor_q)
+    lut = match(Hs, Ht)
+    if src_p < 255:
+        lo = min(int(lut[src_p]), tgt_p) if src_p > 0 else 0
+        tail = np.rint(np.linspace(lo, 255.0, 256 - src_p)).astype(int)
+        lut[src_p:] = np.maximum(tail, lut[src_p - 1] if src_p > 0 else 0)
+    lut = np.clip(np.maximum.accumulate(lut), 0, 255)
+    lut[255] = 255
+    return lut
+
+
 def pct(H, q):
     return int(np.searchsorted(np.cumsum(H) / H.sum(), q))
 
 
-def run(work, hist, zones=None):
+def run(work, hist, zones=None, lut_mode="v1_frozen"):
     w = Path(work)
     zs = zones or sorted(int(p.name[4:]) for p in w.glob("zone*") if (p / "meta.json").exists())
     if not zs:
@@ -60,16 +75,17 @@ def run(work, hist, zones=None):
     diff = (max(p99.values()) - min(p99.values())) / max(min(p99.values()), 1)
     mode = "per_zone" if diff > 0.20 and len(zs) > 1 else "global"
     Hg = sum(H.values())
-    lut = {str(z): match(H[z] if mode == "per_zone" else Hg, Ht).tolist() for z in zs}
+    fn = match_tail_preserve if lut_mode == "tail_preserve" else match
+    lut = {str(z): fn(H[z] if mode == "per_zone" else Hg, Ht).tolist() for z in zs}
     rising = all(np.all(np.diff(v) >= 0) for v in lut.values())
     ok &= rising
-    L.append(f"p99 by zone {p99}, relative difference {diff:.0%} -> mode: {mode}" + (" (only one zone calibrated so far, decide the mode after all zones are done)" if len(zs) == 1 else ""))
+    L.append(f"p99 by zone {p99}, relative difference {diff:.0%} -> mode: {mode}, lut_mode: {lut_mode}" + (" (only one zone calibrated so far, decide the mode after all zones are done)" if len(zs) == 1 else ""))
     L.append(f"map is rising: {'PASS' if rising else 'FAIL'}")
     for z in zs:
         v = np.array(lut[str(z)])
         L.append(f"zone {z} raw intensity -> Paris-Lille scale: {dict((k, int(v[k])) for k in KEY)}; raw value that first reaches T=60/80/101: {[int(np.argmax(v >= t)) if (v >= t).any() else None for t in (60, 80, 101)]}")
     IO.jdump(height, w / "calib" / "height.json", indent=1)
-    IO.jdump(dict(mode=mode, zones=lut, hist=str(hist)), w / "calib" / "lut.json")
+    IO.jdump(dict(mode=mode, lut_mode=lut_mode, zones=lut, hist=str(hist)), w / "calib" / "lut.json")
     L.append("ALL CHECKS PASS" if ok else "AT LEAST ONE CHECK FAILED, see above")
     (w / "calib" / "calibrate_report.txt").write_text("\n".join(L))
     print("\n".join(L))
@@ -90,6 +106,8 @@ def selftest():
     assert all(abs(v["sensor_h"] - 2.5) < 0.02 for v in hj.values()), hj      # fake scanner is 2.5 m above the fake road
     assert lt["mode"] == "global" and len(lt["zones"]) == 2
     assert match(np.ones(256), np.ones(256)).tolist() == list(range(256))     # identical histograms give the identity map
+    tp_lut = match_tail_preserve(np.ones(256), np.r_[np.full(100, 10.0), np.zeros(156)])
+    assert tp_lut[255] == 255 and np.all(np.diff(tp_lut) >= 0), tp_lut[-10:]
     print("CALIBRATE SELFTEST OK")
 
 
@@ -98,5 +116,6 @@ if __name__ == "__main__":
         sys.exit(selftest())
     p = argparse.ArgumentParser()
     p.add_argument("--work", required=True); p.add_argument("--hist", required=True); p.add_argument("--zones", type=int, nargs="+")
+    p.add_argument("--lut-mode", dest="lut_mode", choices=["v1_frozen", "tail_preserve"], default="v1_frozen")
     a = p.parse_args()
-    sys.exit(0 if run(a.work, a.hist, a.zones) else 1)
+    sys.exit(0 if run(a.work, a.hist, a.zones, a.lut_mode) else 1)
