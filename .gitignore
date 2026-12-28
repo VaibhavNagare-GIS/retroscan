@@ -57,3 +57,10 @@ Gmail*.pdf
 Thumbs.db
 desktop.ini
 .vscode/settings.json
+
+# Web frontend build artifacts
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+web/public/data/local_private/

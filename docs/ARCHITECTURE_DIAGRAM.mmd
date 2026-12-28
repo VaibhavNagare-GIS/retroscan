@@ -53,11 +53,12 @@ flowchart TB
         E4["Strict Label Score (majority Sign >= 50%), dup_tp, Wilson 95% CI"]
         E5["10,000-Resample Segment Bootstrap (--all-segments in v2) + 1.5 m Geo Match"]
         E6(["Relative Brightness Report (Not Retroreflectivity) + Diagnostics"])
+        E7(["Static Web Showcase (web/: Three.js + MapLibre 3D, CC BY 4.0 YEG3D Summaries)"])
         E1 -->|"Frozen v1"| E2
         E1 -->|"--extent-nms"| E3
         E2 --> E4
         E3 --> E4
-        E4 --> E5 --> E6
+        E4 --> E5 --> E6 --> E7
     end
 
     D1 --> I1
@@ -82,4 +83,4 @@ flowchart TB
     class I1,I2,I3,I4,C1,C2,C4,T1,T2,T3,T5,M1,M2,M3,M4,E2,E4,E5 proc;
     class C3,T4,E1 dec;
     class C5,T6,E3 v2;
-    class E6 out;
+    class E6,E7 out;

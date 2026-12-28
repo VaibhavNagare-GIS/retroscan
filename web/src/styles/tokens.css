@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  /* ckad.lenta.ru inspired daylight editorial palette */
+  --sky-top: #7FAEC3;
+  --sky-mid: #C8D8D6;
+  --sky-horizon: #EFEAD9;
+  --cloud: #F4EFE2;
+
+  --paper: #F7F5F0;
+  --surface: #FFFFFF;
+  --stone: #ECE9E1;
+  --stone-deep: #E0DBD0;
+
+  --hairline: rgba(30, 36, 46, 0.11);
+  --hairline-strong: rgba(30, 36, 46, 0.22);
+
+  --ink: #1E242E;
+  --ink-2: #4A5260;
+  --ink-3: #5C6573;
+
+  --vermilion: #D9481B;
+  --vermilion-bright: #E85222;
+  --terracotta: #D95626;
+  --ochre: #E3AE3D;
+  --nh-green: #1F7A54;
+  --irc-red: #D93E30;
+  --irc-blue: #1F5D9E;
+  --lidar-cyan: #2E8099;
+
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-heading: "Overpass Variable", "Overpass", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --shadow-card: 0 1px 1px rgba(30, 36, 46, 0.04), 0 2px 2px rgba(30, 36, 46, 0.04), 0 4px 4px rgba(30, 36, 46, 0.04), 0 8px 8px rgba(30, 36, 46, 0.03);
+}

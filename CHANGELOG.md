@@ -3,6 +3,26 @@
 All notable changes to RetroScan are documented in this file.
 Format: Semantic Versioning, ISO date/time (IST), rationale, and rollback notes.
 
+## [1.1.0-web] - 2026-12-28 (branch `feat/web-showcase`)
+### Summary
+- Added the daylight-only static web showcase under `web/` (React 19, Vite 8, TypeScript, Tailwind CSS v4, Three.js 0.188, GSAP 3.15, MapLibre GL JS 6.23, Vitest 5).
+- Built procedural stylized gouache 3D Indian expressway hero (`web/src/hero3d/`) featuring left-hand IDM car-following traffic with cubic overtaking, white Survey SUV with roof LiDAR pod pedestal and live rear telemetry screen, 3 NH-48 overhead gantries + 12 IRC:67 roadside signs with texture caching, GLSL scan rings, and 3-shot camera loop (Viaduct, 3/4 rear-left Gantry tracking, rear-hatch + roof crane LiDAR scan).
+- Added interactive Zone3-1-3 LiDAR corridor viewer (`LidarCorridorViewer.tsx`) with Semantic RGB / Raw Intensity modes, aligned sign bounding boxes, and bottom-right legends synchronized with the 3D Edmonton MapLibre explorer (`EdmontonMapExplorer.tsx`) displaying all 900 CC BY 4.0 YEG3D sign summary coordinates (`pyproj 3.8` EPSG:32612 to EPSG:4326), operating-point opacity sync (`Best-F1 (742)` / `Recall (774)`), OpenFreeMap vector 3D buildings (reusing Liberty's existing `fill-extrusion` layer to avoid z-fighting), and Esri World Imagery satellite basemap.
+- Added `web/scripts/build_web_data.py` and `experiments/export_web_crops.py` (with optional `--signs` geojson box projection and expanded self-test).
+- Added `.github/workflows/deploy-pages.yml` for GitHub Pages deployment, GEO/SEO/AEO metadata (`robots.txt`, `sitemap.xml`, `llms.txt`, `FAQPage` JSON-LD parity), strict CSP allowing MapLibre blob workers and OpenFreeMap subdomains, anti-copy protections (`onContextMenu`, `onDragStart`, `user-select: none`), memory/`sessionStorage` caching, and exact footer copyright (`© 2027. All rights reserved.`).
+- Fixed SVG `favicon.svg` scan swath direction, `vite.config.ts` chunk warning limit (`1050`), MapLibre listener deduplication and initial-mount `setStyle` race condition, and expanded `dataIntegrity.test.ts` gates.
+- Updated `docs/ARCHITECTURE_DIAGRAM.mmd` (`E7` node) and `docs/ARCHITECTURE_DOCUMENTATION.md`.
+
+### Architectural Decisions
+- Kept `web/` decoupled from frozen `src/retroscan/` and ND-licensed datasets: only CC BY 4.0 YEG3D sign summaries and aggregate benchmark figures are bundled; raw point clouds and Paris-Lille-3D / Paris-CARLA-3D per-object coordinates remain excluded.
+- Removed dark mode completely to preserve the daylight editorial gouache palette and reduce styling surface.
+- Used `base: "./"` and lazy code-splitting (`LidarCorridorViewer`, `EdmontonMapExplorer`, `vendor-maplibre`) so initial landing JS stays under 30 kB gzipped on slow connections.
+
+### Rollback / Forward-Fix Path
+- Rollback: revert the `feat/web-showcase` PR or run `git checkout v1.0.0-frozen` to return to the frozen v1 baseline without `web/`.
+- Forward-fix: patch under `web/`, re-run `npm run typecheck`, `npm test`, `npm run build`, and `testing/run_all_test_scripts.ps1`.
+- No database migrations exist.
+
 ## [1.0.0] - 2026-12-28 (Frozen v1 Baseline, tag `v1.0.0-frozen`)
 ### Summary
 - Frozen CPU-only Random Forest pipeline (`RetroScan: Road Sign Detection and Relative Brightness Reporting from Mobile LiDAR Point Clouds Using Random Forest`).
