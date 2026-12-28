@@ -4,6 +4,7 @@ $py = Join-Path $repo '.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { $py = 'python' }
 $src = Join-Path $repo 'src\retroscan'
 $exp = Join-Path $repo 'experiments'
+$web = Join-Path $repo 'web'
 $logFile = Join-Path $repo 'cursor_log.md'
 
 $scripts = @(
@@ -27,6 +28,7 @@ $scripts = @(
 if (Test-Path "$src\features_v2.py") { $scripts += @{ Name = 'features_v2'; Path = "$src\features_v2.py"; Arg = '--selftest' } }
 if (Test-Path "$exp\colab_yeg3d_v2_fast.py") { $scripts += @{ Name = 'colab_yeg3d_v2_fast'; Path = "$exp\colab_yeg3d_v2_fast.py"; Arg = '--selftest' } }
 if (Test-Path "$exp\pc3d_eval.py") { $scripts += @{ Name = 'pc3d_eval'; Path = "$exp\pc3d_eval.py"; Arg = '--selftest' } }
+if (Test-Path "$exp\export_web_crops.py") { $scripts += @{ Name = 'export_web_crops'; Path = "$exp\export_web_crops.py"; Arg = '--selftest' } }
 
 $passed = 0
 $failed = 0
@@ -63,6 +65,29 @@ if (Test-Path $regPath) {
   } else {
     $failed++
     $rows += "- FAIL: pytest test_regressions.py (exit $prc)"
+  }
+}
+
+$npmCmd = Get-Command npm -ErrorAction SilentlyContinue
+if ((Test-Path "$web\package.json") -and (Test-Path "$web\node_modules") -and $npmCmd) {
+  $webChecks = @(
+    @{ Name = 'web typecheck'; Args = @('--prefix', $web, 'run', 'typecheck') },
+    @{ Name = 'web vitest'; Args = @('--prefix', $web, 'test') },
+    @{ Name = 'web build'; Args = @('--prefix', $web, 'run', 'build') }
+  )
+  foreach ($wc in $webChecks) {
+    $wout = & npm @($wc.Args) 2>&1
+    $wrc = $LASTEXITCODE
+    if ($wrc -eq 0) {
+      $passed++
+      Write-Host "[PASS] $($wc.Name)"
+      $rows += "- PASS: $($wc.Name)"
+    } else {
+      $failed++
+      Write-Host "[FAIL] $($wc.Name) (exit $wrc)"
+      Write-Host ($wout | Out-String)
+      $rows += "- FAIL: $($wc.Name) (exit $wrc)"
+    }
   }
 }
 

@@ -21,37 +21,69 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
+    timeout-minutes: 10
+    outputs:
+      pages_enabled: ${{ steps.check_pages.outputs.enabled }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: web/package-lock.json
 
       - name: Install dependencies
+        working-directory: web
         run: npm ci
 
       - name: Typecheck
+        working-directory: web
         run: npm run typecheck
 
       - name: Run unit tests
+        working-directory: web
         run: npm test
 
       - name: Build static site
+        working-directory: web
         run: npm run build
 
+      - name: Check GitHub Pages status
+        id: check_pages
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages")
+          echo "GitHub Pages API status: ${STATUS}"
+          if [ "$STATUS" = "200" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          elif [ "$STATUS" = "404" ] || [ "$STATUS" = "403" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::error::GitHub Pages is not enabled (HTTP ${STATUS}). Enable Settings -> Pages -> Source: GitHub Actions (requires a public repo or GitHub Pro) and re-run."
+              exit 1
+            else
+              echo "::notice::Skipping GitHub Pages deploy (HTTP ${STATUS}): Pages is not enabled for this repository yet. Enable Settings -> Pages -> Source: GitHub Actions (public repo or GitHub Pro) to publish automatically."
+            fi
+          else
+            echo "::error::Unexpected GitHub Pages API status HTTP ${STATUS}"
+            exit 1
+          fi
+
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        if: steps.check_pages.outputs.enabled == 'true'
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        if: steps.check_pages.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
 
@@ -60,8 +92,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: build
+    if: needs.build.outputs.pages_enabled == 'true'
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
